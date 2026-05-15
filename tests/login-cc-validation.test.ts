@@ -43,7 +43,8 @@ test("login to PolicyCenter using API request context", async () => {
 //* `request.newContext()` → creates a Playwright helper object for 
 // making API requests to that server easily
 
-    //`request` can access `newContext()` because `request` is a Playwright fixture object of type `APIRequest`.
+    //`request` can access `newContext()` because `request` is a Playwright fixture object of 
+    // type `APIRequest`.
 //`newContext()` is an instance method of the `APIRequest` class/interface.
 // APIContexts(apiContext) are generally created first to deal with domain changes,
 //Reusing common headers, authentication, cookies, and tokens
@@ -68,7 +69,8 @@ test("login to PolicyCenter using API request context", async () => {
   
     // Step 2: Extract CSRF token from the HTML
     const responseText = await launchResponse.text();
-    // Here text() method will only be providing the response body from the API response object in the form of a string.
+    // Here text() method will only be providing the response body from the API response object
+    //  in the form of a string.
     // so the responseText is a string type
     const match = responseText.match(/id=['"]csrfToken['"][^>]*value=['"]([^'"]+)['"]/i);
     // this match method usually returns an array of matched strings(or null if no match is found)
