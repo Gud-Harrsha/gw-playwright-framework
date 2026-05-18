@@ -65,7 +65,8 @@ test("login to PolicyCenter using API request context", async () => {
 
 //"I sent a request to the login page.
 //Please confirm that the server responded successfully."
-// Here ok() is an instance method of the class APIResponse, that's why the object of type APIResponse can access it
+// Here ok() is an instance method of the class APIResponse, that's why the object of
+//  type APIResponse can access it
   
     // Step 2: Extract CSRF token from the HTML
     const responseText = await launchResponse.text();

@@ -37,7 +37,7 @@ test('Account number validation through API request', async({page}) =>{
 // Playwright internally does something like:
 
 //Create a Browser
-//Create a new isolated BrowserContext(It means a seperate brpwser session
+//Create a new isolated BrowserContext(It means a seperate browser session
 //  that can contain multiple pages/tabs)
 //Create a new Page (tab) inside that Browsercontext
 //Give you that page object
@@ -50,15 +50,53 @@ test('Account number validation through API request', async({page}) =>{
 
     let baseURL = "https://dev.techieassociates.com";
  
-    let apiContext = await request.newContext({baseURL});
+    let apiContext = await request.newContext({baseURL}); 
+    // Here apiContext is an invisible HTTP client (like a headless browser without UI).
    
     let response = await apiContext.get('/pc/PolicyCenter.do');
+    // The server receives this GET request.
+    // The server responds with the HTML content of that page (same HTML you would see if you opened it in Chrome).
+    //Playwright then stores that response in the response variable.
+    // This get request is purely a backend http request
+    //console.log(response)
+// 
+
+// Just creating `apiContext = await request.newContext({ baseURL })` does **not** automatically 
+// access the `baseURL` or fetch any cookies.
+
+// - Providing `baseURL` only sets the base for future requests (it doesn't make 
+// any HTTP call at creation time).
+// - The `apiContext` starts with an **empty** cookie jar (its own isolated storage).
+// - Cookies are only received and stored **when you actually make
+//  a request** (e.g. `await apiContext.get('/')` or `apiContext.post()`).
+
+// **Correct understanding**: Cookies come from server responses after 
+// real API calls, not just from creating the context.
     expect(( response).ok()).toBeTruthy();
  
     let responseText =  await response.text()
+    console.log("RT:", responseText)
     let $responseText = cheerio.load(responseText);
     let csrfToken = $responseText('#csrfToken').attr('value');
-    console.log("csrfToken: ", csrfToken);
+    // **Clear Explanation of the previous line:**
+
+    //let csrftoken = $responsetext('#csrfToken')
+
+
+    //### What this line does:
+
+    //- `$responsetext` is a **Cheerio object** (it contains the full parsed HTML of the page).
+    //- `$('#csrfToken')` is a **CSS selector** that tells Cheerio: *"Find the HTML element that has `id="csrfToken"`"*.
+    //- This line **searches** for that `<input id="csrfToken">` element and stores the result in the variable `csrftoken`.
+
+    //**Important Note**:  
+    //Right now, `csrftoken` contains the **entire element** (like a Cheerio wrapper), **not** the actual token value.
+
+    //If you want the actual CSRF token **value**, you should write:
+
+
+    //let csrftoken = $responsetext('#csrfToken').attr('value') ?? '';
+    //console.log("csrfToken: ", csrfToken);
  
     if(!csrfToken)
     {
@@ -68,7 +106,7 @@ test('Account number validation through API request', async({page}) =>{
     // step 1 login to Policy Center
     let loginResponse = apiContext.post('/pc/PolicyCenter.do',{
         form: {
-            'Login-LoginScreen-LoginDV-username': process.env.pc_username!,
+            'Login-LoginScreen-LoginDV-username': process.env.pc_username!, // Here ! is non-null assertion operator
             'Login-LoginScreen-LoginDV-password': process.env.pc_password!,
             csrfToken,
             eventSource: 'Login-LoginScreen-LoginDV-submit_act'
@@ -88,18 +126,27 @@ test('Account number validation through API request', async({page}) =>{
     expect((await loginResponse).ok()).toBeTruthy();
  
     const { cookies } = await apiContext.storageState();
-    console.log({cookies})
+    //console.log({cookies})
 // An object containing the current storage state of the API context — mainly:
 
 //cookies: Array of all cookies (name, value, domain, path, etc.)    
     await page.context().addCookies(cookies);
+// The page object you get from the test fixture already has a BrowserContext attached to it. 
+// You are not creating a new one with page.context() — you're just accessing the one that already exists.
+//page.context()
+//Returns the BrowserContext in which the current page is running.
+//(BrowserContext is like a browser session/profile that holds cookies, localStorage, etc.)
+//.addCookies(cookies)
+//This method adds the cookies (that were extracted earlier) into the current browser context.
+//await
+//Waits for the cookies to be successfully added before moving to the next line.
     await page.goto(`${baseURL}/pc/PolicyCenter.do`);
  
    let loginResponseText = await (await loginResponse).text();
    
    let $loginResponseText = cheerio.load(loginResponseText);
    let csrfToken1 = $loginResponseText('#csrfToken').attr('value')
-   console.log("csrfToken: ", csrfToken1);
+   //console.log("csrfToken: ", csrfToken1);
  
    if(!csrfToken1)
    {
@@ -107,7 +154,7 @@ test('Account number validation through API request', async({page}) =>{
    }
  
    // step 2 Account search in Policy Center
-   let searchAccount = apiContext.post('/pc/PolicyCenter.do', {
+   let searchAccount =  apiContext.post('/pc/PolicyCenter.do', {
     form: {
         'TabBar-AccountTab-AccountTab_AccountNumberSearchItem' : process.env.account_number!,
         'TabBar-PolicyTab-PolicyTab_SubmissionNumberSearchItem' : '',
@@ -126,16 +173,9 @@ test('Account number validation through API request', async({page}) =>{
  
    let searchAccountText = await (await searchAccount).text();
    let $searchAccountText = cheerio.load(searchAccountText);
-   let account = $searchAccountText("#gw-title").attr('data-gw-info')?.split('Account Summary:')[1]?.trim() ?? '';
+   let account = $searchAccountText(".gw-TitleBar--title").text().trim();
  
-   expect(account).toBe('Test Account');
-   console.log("search account: ", account);
- 
-   if(!account)
-   {
-    throw new Error("account not found....");
-   }
- 
-   console.log("Account page opened success....");
+   expect(account).toBe('Account Summary: Test Account');
+   //console.log("search account: ", account);
  
 });
