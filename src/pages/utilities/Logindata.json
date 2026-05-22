@@ -1,5 +1,16 @@
 {
     "Policy_number" : "8283813812",
     "FIRST_NAME": "Test",
-    "LAST_NAME": "Account"
+    "LAST_NAME": "Account",
+    "Account_number": "7100025437",
+    "BC_firstname": "Arun SV",
+    "BC_lastname": "account",
+    "BC": "Arun SV account",
+    "username": "HGuduru",
+    "password": "gw",
+    "super_username": "su" ,
+    "submission_number": "0009984191",
+    "baseURL": "https://dev.techieassociates.com",
+    "acc_num": "0777344635"
+
 }
