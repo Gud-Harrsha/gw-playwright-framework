@@ -4,7 +4,7 @@ dotenv.config();// used to load the .env file and inject it's values
 //  (environment variables we declare)
 
 //`dotenv.config()` reads the variables declared in the `.env` file and 
-// loads them into `process.env`.
+// loads them into `process.env object`.
 // process.env is a built-in Node.js object that stores environment variables as key-value pairs.
 // Example:
 // process.env.pc_username
@@ -31,7 +31,7 @@ import * as cheerio from 'cheerio'; //cheerio is a node js library used to parse
 //cheerio.html
 //cheerio.version
  
-test('Account number validation through API request', async({page}) =>{
+test('Account number validation through API request', async({page}) => {
 // When you write
 // test('example', async ({ page }) => {
 // Playwright internally does something like:
@@ -50,10 +50,10 @@ test('Account number validation through API request', async({page}) =>{
 
     let baseURL = "https://dev.techieassociates.com";
  
-    let apiContext = await request.newContext({baseURL}); 
+    const apiContext = await request.newContext({baseURL}); 
     // Here apiContext is an invisible HTTP client (like a headless browser without UI).
    
-    let response = await apiContext.get('/pc/PolicyCenter.do');
+    const response = await apiContext.get('/pc/PolicyCenter.do');
     // The server receives this GET request.
     // The server responds with the HTML content of that page (same HTML you would see if you opened it in Chrome).
     //Playwright then stores that response in the response variable.

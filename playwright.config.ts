@@ -8,7 +8,7 @@ export default defineConfig({
             args: ['--start-maximized']
          },
     viewport: null
-    }
- 
+    },
+    timeout : 120000
 });
  

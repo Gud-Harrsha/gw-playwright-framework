@@ -1,7 +1,11 @@
 import {test, expect, request} from '@playwright/test'
+// When you import request, you get the APIRequest factory.
+//This factory has the .newContext() method, which allows you to create a 
+//customized API context with options like baseURL, headers, auth, etc.
 import * as cheerio from 'cheerio'
 import dotenv from 'dotenv'
 import Logindata from '../src/pages/utilities/Logindata.json'
+import { APIResponse } from 'src/pages/APIResponse'
 
 test("Table columns validation present in Account File Policy Transactions screen", async({page}) => {
     dotenv.config()
@@ -109,6 +113,7 @@ test(' Filtering the Transactions by Type', async({page}) => {
     // Accessing LoginPage
     const apiContext = await request.newContext({})
     const loginPageResponse = await apiContext.get('./pc/PolicyCenter.do')
+    expect(loginPageResponse.status()).toBe(200) // Assertion: Verifying whether PC is successfully accessed or not.
 
     const loginPageResponseText = await loginPageResponse.text() //html data extraction
 
@@ -116,6 +121,7 @@ test(' Filtering the Transactions by Type', async({page}) => {
     const $loginPageResponseText = cheerio.load(loginPageResponseText) 
     const loginPageData = $loginPageResponseText('#Login-LoginScreen-LoginDV-username_Input .gw-label').text()
     expect(loginPageData).toContain("Username")
+    
 
     // csrf token extraction
     const csrftoken = $loginPageResponseText('#csrfToken').attr('value')
@@ -123,15 +129,25 @@ test(' Filtering the Transactions by Type', async({page}) => {
     console.log('csrftoken: ', csrftoken)   
 
     // Step1: Logging into PC
-    const loginResponse = await apiContext.post('/pc/PolicyCenter.do', {
-        form : {
-            //QuickJump: '',
-            'Login-LoginScreen-LoginDV-username': process.env.ppc_username!,
+    // const loginResponse = await apiContext.post('/pc/PolicyCenter.do', {
+    //     form : {
+    //         //QuickJump: '',
+    //         'Login-LoginScreen-LoginDV-username': process.env.ppc_username!,
+    //         'Login-LoginScreen-LoginDV-password': process.env.pc_password!,
+    //         csrftoken,
+    //         eventSource: 'Login-LoginScreen-LoginDV-submit_act'
+    //     }
+    // })
+    const form = {
+        'Login-LoginScreen-LoginDV-username': process.env.ppc_username!,
             'Login-LoginScreen-LoginDV-password': process.env.pc_password!,
             csrftoken,
             eventSource: 'Login-LoginScreen-LoginDV-submit_act'
-        }
-    })
+    }
+    const login = new APIResponse()
+    const loginResponse = await login.postCall(apiContext, form) 
+
+    
 
     // Step 1 Validation
     const loginResponseText = await loginResponse.text()

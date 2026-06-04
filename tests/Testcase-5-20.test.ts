@@ -450,7 +450,7 @@ test("Verify that user is able to create PA Policy", async({page}) => {
 test("Release Lock button validation in Risk Analysis screen", async({page}) => {
     dotenv.config();
      const apiContext = await request.newContext({});
-    const launchResponse = await apiContext.post('/pc/PolicyCenter.do');
+    const launchResponse = await apiContext.get('/pc/PolicyCenter.do');
  
     const $launch = cheerio.load(await launchResponse.text());
     const username_title = $launch('#Login-LoginScreen-LoginDV-username_Input');

@@ -11,6 +11,26 @@
     "super_username": "su" ,
     "submission_number": "0009984191",
     "baseURL": "https://dev.techieassociates.com",
-    "acc_num": "0777344635"
+    "acc_num": "0777344635",
+    "acc_num_1": "3636574823",
+    "pol_num": "1351775142",
+    "pol_num2": "3106643216",
+    "pol_num3": "0532554406",
+    
+
+
+    "Exam_pol_num5": "1685707871",
+    "Exam_date_5": "06/04/2026",
+    "Source_value_5": "insured",
+    "Reason_value_5": "nottaken",
+
+    "Exam_pol_num2":"0038377965",
+    "Change_effective_date": "06/11/2026",
+    "HO_raod_time": "04:32",
+    "HO_raod_ampm": "AM",
+    "fpc": "Superior",
+    "Home_CovA_limit": "6,000"
+
+
 
 }
