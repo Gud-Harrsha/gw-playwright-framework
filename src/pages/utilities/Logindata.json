@@ -29,7 +29,20 @@
     "HO_raod_time": "04:32",
     "HO_raod_ampm": "AM",
     "fpc": "Superior",
-    "Home_CovA_limit": "6,000"
+    "Home_CovA_limit": "6,000",
+
+    "new_user_firstname": "Roop",
+    "new_user_lastname": "Kumar",
+    "country": "United States",
+    "address_line_1": "550 International Parkway",
+    "city": "Lake Mary",
+    "Org_name": "Enigma Fire & Casualty",
+    "State": "FL",
+    "Postal_Code": "32746",
+    "AddressType": "billing",
+    "Procuder_Code": "ProducerCode:4"
+
+
 
 
 

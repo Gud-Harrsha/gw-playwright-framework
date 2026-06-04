@@ -547,11 +547,6 @@ dotenv.config()
                         eventSource: 'Login-LoginScreen-LoginDV-submit_act'
                     }
                  })
-
-    const {cookies} = await apiContext.storageState()
-    await page.context().addCookies(cookies)
-    await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
-
             
     // csrftoken extraction after logging in
     const $loginResponseText = cheerio.load(await loginResponse.text())
@@ -565,6 +560,210 @@ dotenv.config()
     expect(desktopPageValidation).toContain('My Summary')
 
     // Step 2: Click on Actions and then on New Account
-    const newAccResponse = 
+    const newAccResponse = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                'Underwriter_MySummary-UnderwriterMySummaryDashboard-MyActivitiesListViewTile-MyActivitiesListViewTile_LV-activitiesFilter' : 'NamedFilter/All open',
+                'Underwriter_MySummary-UnderwriterMySummaryDashboard-MySubmissionsListViewTile-MySubmissionsListViewTile_LV-submissionsFilter' : 'NamedFilter/Open with activity for me',
+                'Underwriter_MySummary-UnderwriterMySummaryDashboard-MyRenewalListViewTile-MyRenewalListViewTile_LV-renewalsFilter' : 'NamedFilter/Open with activity for me',
+                'Underwriter_MySummary-UnderwriterMySummaryDashboard-ChangeRequestsListViewTile-ChangeRequestsListViewTile_LV-workOrdersFilter' : 'NamedFilter/Open with activity for me',
+                csrfToken : csrftoken2,
+                eventSource: 'TabBar-AccountTab-AccountTab_NewAccount_act'
+            }
+         })
+
+    // Step 2 Validation
+    const $newAccText = cheerio.load(await newAccResponse.text())
+    const EnterAccInfoValidation = $newAccText('#NewAccount-NewAccountScreen-ttlBar .gw-TitleBar--title').text()
+    expect(EnterAccInfoValidation).toContain("Enter Account Information")
+
+    // Step 3: Provide first and last name and click search
+    const searchResponse = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-CompanyNameExact' : 'true',
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname, 
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-FirstNameExact' : 'true',
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-LastNameExact' : 'true',
+                    csrfToken : csrftoken2,
+                    eventSource: 'NewAccount-NewAccountScreen-NewAccountSearchDV-SearchAndResetInputSet-SearchLinksInputSet-Search_act'
+                }
+            })
+
+    // Step 3 Validation: Create New Account button should appear
+    const $searchText = cheerio.load(await searchResponse.text())
+    const createNewAccValid = $searchText("[aria-label='Create New Account']").text()
+    expect(createNewAccValid).toContain("Create New Account")
+    
+    // Step 4: Click on Create New Account Button and select Person
+    const personResponse = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-CompanyNameExact' : 'true',
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-FirstNameExact' : 'true',
+                    'NewAccount-NewAccountScreen-NewAccountSearchDV-LastNameExact' : 'true',
+                    csrfToken : csrftoken2,
+                    eventSource: 'NewAccount-NewAccountScreen-NewAccountButton-NewAccount_Person_act'
+                }
+            })
+
+    // Step 4 Validation: Should Land up in create Account Screen with first and last name Roop and Kumar
+    const $personText = cheerio.load(await personResponse.text())
+    const createAccValid = $personText("input[name='CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName']").attr('value')
+    expect(createAccValid).toContain("Roop")
+
+    // address Input set
+    const fields = await apiContext.post('/pc/Policycenter.do', {
+                form : {
+                    '__autocomplete' :'{"textSoFar":"Lake ","caretPos":5,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City","additionalArgs":{}}',
+                    csrfToken : csrftoken2
+                }
+            });
+
+    // address Input set
+    const fields1 = apiContext.post('/pc/Policycenter.do', {
+                form : {
+                    '__autocomplete' : '{"textSoFar":"Lake Mary","caretPos":9,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City","additionalArgs":{}}',
+                    csrfToken : csrftoken2
+                }
+            });
+
+    // enter all the mandatory details
+    const details = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+                    csrfToken: csrftoken2,
+                    eventSource: '_refresh_'
+                }
+            });
+    
+    // Addressline1 Validation
+    const $detailsText = cheerio.load(await details.text())
+    const address1Validation = $detailsText('input[name="CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1"]').attr('value');
+    expect(address1Validation).toBe(Logindata.address_line_1);
+
+    // State florida is given
+
+    const stateResponse = await apiContext.post('/pc/PolicyCenter.do', {
+        form : {
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State': Logindata.State,
+                    csrfToken: csrftoken2,
+                    eventSource: '_refresh_'
+        }
+    })
+
+    // State field validation
+    const $stateText = cheerio.load(await stateResponse.text())
+    
+    // ZIP Code field is given
+    const fields2 = apiContext.post('/pc/Policycenter.do', {
+                form : {
+                    '__autocomplete' : '{"textSoFar":"32746","caretPos":5,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode","additionalArgs":{}}',
+                    csrfToken : csrftoken2
+                }
+            });
+    // ZIP code field response
+    const zipResponse = await apiContext.post('/pc/PolicyCenter.do', {
+        form : {
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State': Logindata.State,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode': Logindata.Postal_Code,
+                    csrfToken: csrftoken2,
+                    eventSource: '_refresh_'
+        }
+    })
+
+    // Search for Organization
+     const orgResponse = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State' : Logindata.State,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode' : Logindata.Postal_Code,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressType' : Logindata.AddressType,
+                    csrfToken : csrftoken2,
+                    eventSource: 'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer-SelectOrganization_act'
+
+                }
+            });
+    
+    const $orgText = cheerio.load(await orgResponse.text())
+    const orgValid = $orgText('#OrganizationSearchPopup-OrganizationSearchPopupScreen-ttlBar .gw-TitleBar--title').text()
+    expect(orgValid).toContain("Organizations")
+
+    // Type Enim and search for Enigma
+    const searchOrgResponse = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchDV-GlobalContactNameInputSet-Name' : Logindata.Org_name,
+                    csrfToken : csrftoken2,
+                    eventSource: 'OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchDV-SearchAndResetInputSet-SearchLinksInputSet-Search_act'
+                }
+            })
+
+    // Enigma should appear
+    const searchOrganizationtext = await searchOrgResponse.text();
+    const $searchOrganization = cheerio.load(searchOrganizationtext);
+    const organizationName = $searchOrganization('#OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchResultsLV-0-Name .gw-value-readonly-wrapper').text().trim();
+    expect(organizationName).toBe('Enigma Fire & Casualty');
+
+    // Select Enigma
+    const selectResponse = await apiContext.post('/pc/PolicyCenter.do', {
+        form : {
+            'OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchDV-GlobalContactNameInputSet-Name': 'Eni',
+            csrfToken: csrftoken2,
+            eventSource: 'OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchResultsLV-0-_Select_act'
+        }
+    })
+
+    // Validation(Lands back in Create Account Screen with Organization field getting updated)
+    const selectText = await selectResponse.text();
+    const $selecttext = cheerio.load(selectText);
+    const organizationValidate = $selecttext('input[name="CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer"]').attr('value');
+    expect(organizationValidate).toBe('Enigma Fire & Casualty');
+
+    //Click on UPDATE BUTTON
+    const update = await apiContext.post('/pc/Policycenter.do', {
+                form : {
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State' : Logindata.State,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode' : Logindata.Postal_Code,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressType' : Logindata.AddressType,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer' : Logindata.Org_name,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-ProducerCode' : Logindata.Procuder_Code,
+                    csrfToken : csrftoken2,
+                    eventSource: 'CreateAccount-CreateAccountScreen-ForceDupCheckUpdate_act'
+                }
+            })
+
+    const {cookies} = await apiContext.storageState()
+    await page.context().addCookies(cookies)
+    await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
+      
+    // Validation : Lands on Account Summary Screen
+    const $updateText = cheerio.load(await update.text())
+    const accSumValid = $updateText('#AccountFile_Summary-ttlBar .gw-TitleBar--title').text()
+    expect(accSumValid).toContain("Account Summary")
+
+
 })
 
