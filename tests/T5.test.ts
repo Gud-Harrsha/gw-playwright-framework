@@ -1,6 +1,8 @@
 import {test, expect, request} from '@playwright/test'
 import * as cheerio from 'cheerio'
 import dotenv from 'dotenv'
+import { APIRequestContext } from '@playwright/test'
+
 test('Checking Policy Status', async({page}) => {
     dotenv.config()
     const baseURL = 'https://dev.techieassociates.com'
@@ -13,7 +15,7 @@ test('Checking Policy Status', async({page}) => {
     let csrftoken = $responsetext('#csrfToken').attr('value')
         if(!csrftoken)
     {
-        throw new Error("csrf not found....");
+        throw new Error("csrf token not found....");
     }
 
     console.log(csrftoken)
@@ -31,10 +33,6 @@ test('Checking Policy Status', async({page}) => {
 
     // I want my page object to directly login into PC using cookies present in apiContext after post request.
     // So, extract cookies from apiContext
-
-    let {cookies} = await apiContext.storageState()
-    await page.context().addCookies(cookies)
-    await page.goto(`${baseURL}/pc/PolicyCenter.do`)
 
     // Extracting user-specific token after logging in 
 
@@ -64,4 +62,5 @@ test('Checking Policy Status', async({page}) => {
     
      let data2 = $Policytext('#PolicyFile-PolicyFileMenuInfoBar-StatusAndExpDate .gw-label').text()
      expect(data2).toContain('In Force')
-})
+}
+)

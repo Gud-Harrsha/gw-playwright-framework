@@ -314,4 +314,28 @@ dotenv.config()
     const nextDCValidation = $nextDCResponseText('#SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingConstructionScreen-ttlBar .gw-TitleBar--title').text()
     console.log("nextDCValidation: ",nextDCValidation)
     expect(nextDCValidation).toContain('Dwelling Construction');
+
+    // click on Finish Quote
+        const finishQuote = await apiContext.post('/pc/Policycenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-PolicyChangeWizard_QuoteScreen-JobWizardToolbarButtonSet-QuoteTypeToolbarButtonSet-FinishQuote_act'
+            }
+        });
+
+        // step 14: click on issue Policy
+        const policyChangeBound = await apiContext.post('/pc/Policycenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-PolicyChangeWizard_QuoteScreen-JobWizardToolbarButtonSet-BindPolicyChange_act'
+            }
+        });
+
+        const policyChangeBoundText = await policyChangeBound.text();
+        const $policyChangeBound = cheerio.load(policyChangeBoundText);
+        const policyChangeBoundScreenValidation = $policyChangeBound('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+        expect(policyChangeBoundScreenValidation).toBe('Policy Change Bound');
+
+        // step 15: click on view your policy Policy#
+
  })

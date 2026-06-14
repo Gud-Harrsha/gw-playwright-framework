@@ -1,0 +1,1 @@
+export const Endpoint = '/pc/PolicyCenter.do'

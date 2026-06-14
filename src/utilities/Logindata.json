@@ -1,0 +1,90 @@
+{
+    "Policy_number" : "8283813812",
+    "FIRST_NAME": "Test",
+    "LAST_NAME": "Account",
+    "Account_number": "7100025437",
+    "BC_firstname": "Arun SV",
+    "BC_lastname": "account",
+    "BC": "Arun SV account",
+    "username": "HGuduru",
+    "password": "gw",
+    "super_username": "su" ,
+    "submission_number": "0009984191",
+    "baseURL": "https://dev.techieassociates.com",
+    "acc_num": "0777344635",
+    "acc_num_1": "3636574823",
+    "pol_num": "1351775142",
+    "pol_num2": "3106643216",
+    "pol_num3": "0532554406",
+    
+
+
+    "Exam_pol_num5": "1685707871",
+    "Exam_date_5": "06/04/2026",
+    "Source_value_5": "insured",
+    "Reason_value_5": "nottaken",
+
+    "Exam_pol_num2":"0038377965",
+    "Change_effective_date": "06/11/2026",
+    "HO_raod_time": "04:32",
+    "HO_raod_ampm": "AM",
+    "fpc": "Superior",
+    "Home_CovA_limit": "6,000",
+
+    "new_user_firstname": "Baldev",
+    "new_user_lastname": "Sahaay",
+    "country": "United States",
+    "address_line_1": "550 International Parkway",
+    "city": "Lake Mary",
+    "Org_name": "Enigma Fire & Casualty",
+    "State": "Florida",
+    "County": "Columbia",
+    "Postal_Code": "32056",
+    "AddressType": "billing",
+    "Procuder_Code": "INT-4 Internal Producer Code - 4",
+    "sub_fireProtectionClass": "1",
+    "Coinsurance": "80%",
+    "covC_ValuationMethod": "Replacement Cost",
+    "CovC_SelfStorageUnits": "10% of Coverage C",
+    "CovC_PropatOtherResidence": "10% of Coverage C",
+    "CovD_Limit": "35%",
+        "sub_termInput" : "$500",
+    "sub_optiontermInput" : "$100,000",
+    "sub_optionCovF" : "$1,000",
+    "sub_covDprohibitedUse" : "14 Days",
+
+    "Exam_pol_num_4": "8614895324",
+    "Polchange_Effective_date": "05/10/2027",
+    "Industry_Code": "0740",
+    "RateAsOfDate":"05/10/2027 08:30 AM",
+    "Reporting_Form": "NonReporting",
+    "creditDebit": "0",
+
+    "Exam_Q3_first_name": "Johnny",
+    "Exam_Q3_last_name": "Glaze",
+    "state_Q3": "Florida",
+    "Address_type": "Billing",
+    "COUNTRY": "United States",
+    "Address_line_1": "550 International Parkway",
+    "CITY": "Lake Mary",
+    "ZIP_Code": "32056",
+    "ORG_name": "Enigma Fire & Casualty",
+    "PROducer_Code": "INT-4 Internal Producer Code - 4",
+    "Quote_Type": "Full Application",
+    "defEffectiveDate" : "05/19/2027",
+    "Org_Type": "Corporation - public",
+    "Term_Type": "Annual",
+    "UW_Company": "Acme Low Hazard Insurance"
+    
+
+    
+
+
+
+
+
+
+
+
+
+}

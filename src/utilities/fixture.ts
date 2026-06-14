@@ -22,3 +22,5 @@ export const test = base.extend<APIFixture>({ // Here "The fixtures I am adding 
     }
  
 });
+
+console.log(typeof(test))

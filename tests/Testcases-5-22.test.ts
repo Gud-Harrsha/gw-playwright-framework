@@ -3,7 +3,7 @@ import dotenv from 'dotenv' // Importing dotenv object from dotenv module, so th
 import * as cheerio from 'cheerio'
 import Logindata from '../src/pages/utilities/Logindata.json'
 
-test("Validate  the ability to filter the Transactions by Product", async({page}) => {
+test("Validate  the ability to filter the Transactions by Product", async({page}) => { // Here page fixture is being destructured.
     dotenv.config()
 
     const apiContext = await request.newContext()

@@ -2,6 +2,9 @@ import {test, request, expect} from '@playwright/test'
 import dotenv from 'dotenv'
 import * as cheerio from 'cheerio'
 import Logindata from '../src/pages/utilities/Logindata.json'
+import { end } from 'cheerio/dist/commonjs/api/traversing'
+const endpoint = '/pc/PolicyCenter.do'
+import { APIRequestContext } from '@playwright/test'
 
 test("Homeowners Policy Cancellation verification", async({page}) => {
 dotenv.config()
@@ -593,6 +596,9 @@ dotenv.config()
     const $searchText = cheerio.load(await searchResponse.text())
     const createNewAccValid = $searchText("[aria-label='Create New Account']").text()
     expect(createNewAccValid).toContain("Create New Account")
+
+    
+
     
     // Step 4: Click on Create New Account Button and select Person
     const personResponse = await apiContext.post('/pc/PolicyCenter.do', {
@@ -607,102 +613,102 @@ dotenv.config()
                 }
             })
 
-    // Step 4 Validation: Should Land up in create Account Screen with first and last name Roop and Kumar
+    // Step 4 Validation: Should Land up in create Account Screen with first and last name Baldev and Sahaay
     const $personText = cheerio.load(await personResponse.text())
     const createAccValid = $personText("input[name='CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName']").attr('value')
-    expect(createAccValid).toContain("Roop")
+    expect(createAccValid).toContain("Baldev")
 
-    // address Input set
-    const fields = await apiContext.post('/pc/Policycenter.do', {
-                form : {
-                    '__autocomplete' :'{"textSoFar":"Lake ","caretPos":5,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City","additionalArgs":{}}',
-                    csrfToken : csrftoken2
-                }
-            });
+    const stateElements = $personText("select[name='CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State'] option")
+    let myState;
+    for(let el of stateElements){
+        if($personText(el).text() === Logindata.State)
+            myState = $personText(el).attr('value')
+        
+    }
+    console.log(`The name of the state is ${myState}`)
+    expect(myState).toBeDefined()
 
-    // address Input set
-    const fields1 = apiContext.post('/pc/Policycenter.do', {
-                form : {
-                    '__autocomplete' : '{"textSoFar":"Lake Mary","caretPos":9,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City","additionalArgs":{}}',
-                    csrfToken : csrftoken2
-                }
-            });
+        // Filling the details in Create Account screen
+        // Action: City value is provided(Here 2 payloads are generated)
+    const cityResponse1 = await apiContext.post(endpoint, {
+        form : {
+            __autocomplete: '{"textSoFar":"Lake Mary","caretPos":9,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City","additionalArgs":{}}',
+            csrfToken: csrftoken2
+        }
+    })
 
-    // enter all the mandatory details
-    const details = await apiContext.post('/pc/PolicyCenter.do', {
-                form : {
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
-                    csrfToken: csrftoken2,
-                    eventSource: '_refresh_'
-                }
-            });
-    
-    // Addressline1 Validation
-    const $detailsText = cheerio.load(await details.text())
-    const address1Validation = $detailsText('input[name="CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1"]').attr('value');
-    expect(address1Validation).toBe(Logindata.address_line_1);
+    const cityResponse2 = await apiContext.post(endpoint, {
+        form : {
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName': Logindata.new_user_firstname,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName': Logindata.new_user_lastname,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country': Logindata.country,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1': Logindata.address_line_1,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City': Logindata.city,
+            csrfToken: csrftoken2,
+            eventSource: '_refresh_'
+        }
+    })
 
-    // State florida is given
-
+    // Action: Provide the State value
     const stateResponse = await apiContext.post('/pc/PolicyCenter.do', {
-        form : {
-            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State': Logindata.State,
-                    csrfToken: csrftoken2,
-                    eventSource: '_refresh_'
-        }
-    })
-
-    // State field validation
-    const $stateText = cheerio.load(await stateResponse.text())
-    
-    // ZIP Code field is given
-    const fields2 = apiContext.post('/pc/Policycenter.do', {
-                form : {
-                    '__autocomplete' : '{"textSoFar":"32746","caretPos":5,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode","additionalArgs":{}}',
-                    csrfToken : csrftoken2
-                }
-            });
-    // ZIP code field response
-    const zipResponse = await apiContext.post('/pc/PolicyCenter.do', {
-        form : {
-            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State': Logindata.State,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode': Logindata.Postal_Code,
-                    csrfToken: csrftoken2,
-                    eventSource: '_refresh_'
-        }
-    })
-
-    // Search for Organization
-     const orgResponse = await apiContext.post('/pc/PolicyCenter.do', {
                 form : {
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State' : Logindata.State,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State': myState!,
+                    csrfToken: csrftoken2,
+                    eventSource: '_refresh_',
+                    pocTrigger: 'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State'
+                }
+            })
+
+    const $stateResponseText = cheerio.load(await stateResponse.text())
+    const state = $stateResponseText("select[name='CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State'] option[selected]").attr('value')
+    
+    console.log(`The name of the state is ${state}`)
+    
+    // Action: Provide the ZIP Code value (2 responses are generated)
+    const zipResponse1 = await apiContext.post(endpoint, {
+        form : {
+            __autocomplete: '{"textSoFar":"32056","caretPos":5,"widgetId":"CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode","additionalArgs":{}}',
+            csrfToken: csrftoken2
+        }
+    })
+
+    const zipResponse2 = await apiContext.post(endpoint, {
+        form : {
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State': myState!,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode': Logindata.Postal_Code,
+            csrfToken: csrftoken2,
+            eventSource: '_refresh_'      
+        }
+    })
+
+    // Click on Search bar of the Organization Field
+    const orgResponse = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State' : myState!,
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode' : Logindata.Postal_Code,
                     'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressType' : Logindata.AddressType,
                     csrfToken : csrftoken2,
                     eventSource: 'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer-SelectOrganization_act'
 
                 }
-            });
-    
+            })
+
+    // Organizations screen Validation
     const $orgText = cheerio.load(await orgResponse.text())
     const orgValid = $orgText('#OrganizationSearchPopup-OrganizationSearchPopupScreen-ttlBar .gw-TitleBar--title').text()
     expect(orgValid).toContain("Organizations")
@@ -722,7 +728,7 @@ dotenv.config()
     const organizationName = $searchOrganization('#OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchResultsLV-0-Name .gw-value-readonly-wrapper').text().trim();
     expect(organizationName).toBe('Enigma Fire & Casualty');
 
-    // Select Enigma
+        // Select Enigma
     const selectResponse = await apiContext.post('/pc/PolicyCenter.do', {
         form : {
             'OrganizationSearchPopup-OrganizationSearchPopupScreen-OrganizationSearchDV-GlobalContactNameInputSet-Name': 'Eni',
@@ -737,33 +743,812 @@ dotenv.config()
     const organizationValidate = $selecttext('input[name="CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer"]').attr('value');
     expect(organizationValidate).toBe('Enigma Fire & Casualty');
 
-    //Click on UPDATE BUTTON
-    const update = await apiContext.post('/pc/Policycenter.do', {
+    // Extracting the Producer Code
+    const producerCodeElements = $selecttext("select[name='CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-ProducerCode'] option");
+    let producerCode;
+    for(let element of producerCodeElements){
+        if($selecttext(element).text() === Logindata.Procuder_Code){
+            producerCode = $selecttext(element).attr('value');
+        }
+    }
+    console.log("Producer Code: ", producerCode);
+
+    // Select the Producer Code and just click on Update button
+    const clickOnUpdateResponse = await apiContext.post(endpoint, {
+        form : {
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-County': Logindata.County,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State' : myState!,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode' : Logindata.Postal_Code,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressType' : Logindata.AddressType,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer' : Logindata.Org_name,
+            'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-ProducerCode' : producerCode!,
+            csrfToken : csrftoken2,
+            eventSource : 'CreateAccount-CreateAccountScreen-ForceDupCheckUpdate_act' 
+        }
+    });
+
+    // Account Summary screen validation
+    const $updateText = cheerio.load(await clickOnUpdateResponse.text())
+    const screenValidation = $updateText('#AccountFile_Summary-ttlBar .gw-TitleBar--title').text()
+    expect(screenValidation).toContain("Account Summary")
+
+    // Click on Actions and then on New Submission
+    const newSubResponse = await apiContext.post(endpoint, {
+        form : {
+            'AccountFile_Summary-AccountSummaryDashboard-CurrentPoliciesTileLV-CurrentPolicyTermsListViewTile-CurrentPolicyTermsListViewTile_LV-displayPolicyPeriodByStatus': 'PolicyFilters.InForceOrScheduledStatusFilter/In Force/Scheduled',
+            csrfToken: csrftoken2,
+            eventSource: 'AccountFile-AccountFileMenuActions-AccountFileMenuActions_Create-AccountFileMenuActions_NewSubmission_act'
+        }
+    })
+
+    // New Submission screen Validation
+    const $newSubText = cheerio.load(await newSubResponse.text())
+    const newSubValid = $newSubText('#NewSubmission-NewSubmissionScreen-ttlBar .gw-TitleBar--title').text()
+    expect(newSubValid).toContain("New Submissions")
+
+    // Extracting the dynamic fields
+    const subOrg = $newSubText("input[name='NewSubmission-NewSubmissionScreen-SelectAccountAndProducerDV-ProducerSelectionInputSet-Producer']").attr('value')
+    console.log(subOrg)
+    const subProCode = $newSubText("select[name='NewSubmission-NewSubmissionScreen-SelectAccountAndProducerDV-ProducerSelectionInputSet-ProducerCode'] option:selected").attr('value')
+    console.log(subProCode)
+    const subQuoteType = $newSubText("select[name='NewSubmission-NewSubmissionScreen-ProductSettingsDV-QuoteType'] option:selected").attr('value')
+    console.log(subQuoteType)
+    const subDefEffDate= $newSubText("input[name='NewSubmission-NewSubmissionScreen-ProductSettingsDV-DefaultPPEffDate']").attr('value')
+    console.log(subDefEffDate)
+
+    // Action: Select HO LOB
+    const selectLOBResponse = await apiContext.post(endpoint, {
+        form : {
+            'NewSubmission-NewSubmissionScreen-SelectAccountAndProducerDV-ProducerSelectionInputSet-Producer': subOrg!,
+            'NewSubmission-NewSubmissionScreen-SelectAccountAndProducerDV-ProducerSelectionInputSet-ProducerCode': subProCode!,
+            'NewSubmission-NewSubmissionScreen-ProductSettingsDV-CreateSingle': true,
+            'NewSubmission-NewSubmissionScreen-ProductSettingsDV-QuoteType': subQuoteType!,
+            'NewSubmission-NewSubmissionScreen-ProductSettingsDV-DefaultBaseState': myState!,
+            'NewSubmission-NewSubmissionScreen-ProductSettingsDV-DefaultPPEffDate_date': subDefEffDate!,
+            'NewSubmission-NewSubmissionScreen-ProductSettingsDV-DefaultPPEffDate': subDefEffDate!,
+            csrfToken: csrftoken2,
+            eventSource: 'NewSubmission-NewSubmissionScreen-ProductOffersDV-ProductSelectionLV-4-addSubmission_act'
+        }
+    }) 
+
+    // Qualification screen Validation 
+    const $selectLOBText = cheerio.load(await selectLOBResponse.text())
+    const qualificationValidation = $selectLOBText('#SubmissionWizard-SubmissionWizard_PreQualificationScreen-ttlBar .gw-TitleBar--title').text()
+    expect(qualificationValidation).toContain("Qualification")
+
+    const polTypeResponse = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType': 'hopdwelling',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-0-QuestionModalInput-BooleanRadioInput': 'false',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-1-QuestionModalInput-BooleanRadioInput': 'false',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput': 'false',
+                csrfToken: csrftoken2!,
+                eventSource: '_refresh_',
+                pocTrigger: 'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType'
+            }
+        })
+    
+        // Step 8 Validation : Validate Dwelling value for Policy type field
+        const $polTypeResponseText = cheerio.load(await polTypeResponse.text())
+        const polValidation = $polTypeResponseText('select[name=SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType] option[selected]').text()
+        expect(polValidation).toContain("Dwelling")
+    
+        // Step 9:  Selecting Coverage form value : HO3
+        const covForm = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType': 'hopdwelling',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoverageForm': 'ho3',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-0-QuestionModalInput-BooleanRadioInput': 'false',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-1-QuestionModalInput-BooleanRadioInput': 'false',
+                'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput': 'false',
+                csrfToken: csrftoken2!,
+                eventSource: '_refresh_',
+                pocTrigger: 'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoverageForm'
+            }
+        })
+    
+        // Step 9 Validation : Validate HO3 value for Coverage Form field
+        const $covFormText = cheerio.load(await covForm.text())
+        const covFormValidation = $covFormText('select[name=SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoverageForm] option[selected]').text()
+        expect(covFormValidation).toContain("HO3")
+    
+        // Step 10 : Providing input to HOP Pre-Qualification Question
+            const hopResponse = await apiContext.post('/pc/PolicyCenter.do', {
                 form : {
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-FirstName' : Logindata.new_user_firstname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-CreateAccountContactInputSet-GlobalPersonNameInputSet-LastName' : Logindata.new_user_lastname,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-Country' : Logindata.country,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-AddressLine1' : Logindata.address_line_1,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-City' : Logindata.city,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-State' : Logindata.State,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressInputSet-globalAddressContainer-GlobalAddressInputSet-PostalCode' : Logindata.Postal_Code,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-AddressType' : Logindata.AddressType,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-Producer' : Logindata.Org_name,
-                    'CreateAccount-CreateAccountScreen-CreateAccountDV-ProducerSelectionInputSet-ProducerCode' : Logindata.Procuder_Code,
-                    csrfToken : csrftoken2,
-                    eventSource: 'CreateAccount-CreateAccountScreen-ForceDupCheckUpdate_act'
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType': 'hopdwelling',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoverageForm': 'ho3',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-0-QuestionModalInput-BooleanRadioInput': 'false',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-1-QuestionModalInput-BooleanRadioInput': 'false',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-2-QuestionModalInput-ChoiceSelectInput': 'Myself',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput': 'false',
+                    csrfToken: csrftoken2!,
+                    eventSource: '_refresh_',
+                    pocTrigger: 'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-2-QuestionModalInput-ChoiceSelectInput'
                 }
             })
+        
+            // Step 10 Validation : Validating the input provided to HOP Pre-Qualification Question
+            const $hopResponseText = cheerio.load(await hopResponse.text())
+            const hopResponseValidation = $hopResponseText('select[name=SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-2-QuestionModalInput-ChoiceSelectInput] option[selected]').text()
+            expect(hopResponseValidation).toContain("Myself")
+        
+            // Step 11 : Providing input to another HOP Pre-Qualification Question
+            const hop2Response = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType': 'hopdwelling',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoverageForm': 'ho3',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-0-QuestionModalInput-BooleanRadioInput': 'false',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-1-QuestionModalInput-BooleanRadioInput': 'false',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-2-QuestionModalInput-ChoiceSelectInput': 'Myself',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput': 'true',
+                    'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-4-QuestionModalInput-BooleanRadioInput': 'false',
+                    csrfToken: csrftoken2!,
+                    eventSource: '_refresh_',
+                    pocTrigger: 'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput'
+                }
+            })
+        
+            // Step 11 Validtion : Validating given input
+            const $hop2ResponseText = cheerio.load(await hop2Response.text())
+           // const hop2ResponseValidation = $hop2ResponseText("div[id^='SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput_'][.gw-radioDiv .gw-checked]").text()
+           const hop2ResponseValidation = $hop2ResponseText("input[name='SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput']").parent('.gw-radioDiv .gw-checked').text(); 
+           expect(hop2ResponseValidation).toBeDefined();
+            let fullTimeDwelling = false;
+            if(hop2ResponseValidation === 'Yes') fullTimeDwelling = true 
+        
+    // Click on NEXt(In Qualification Screen)
+    const nextResponse = await apiContext.post(endpoint, {
+        form : {
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoveragePartType': 'hopdwelling',
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-CoveragePartSelectionDV-HOPCoverageForm': 'ho3',
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-0-QuestionModalInput-BooleanRadioInput': 'false',
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-1-QuestionModalInput-BooleanRadioInput': 'false',
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-2-QuestionModalInput-ChoiceSelectInput': 'Myself',
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-3-QuestionModalInput-BooleanRadioInput': 'true',
+            'SubmissionWizard-SubmissionWizard_PreQualificationScreen-PreQualQuestionSetsDV-QuestionSetsDV-0-QuestionSetLV-4-QuestionModalInput-BooleanRadioInput': 'false',
+            csrfToken: csrftoken2!,
+            eventSource: 'SubmissionWizard-Next_act'          
+        }
+    }) 
+
+    // Policy Info Screen Validation
+    const $qualText = cheerio.load(await nextResponse.text())
+    const polInfoValid = $qualText('#SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-ttlBar .gw-TitleBar--title').text()
+    expect(polInfoValid).toContain("Policy Info")
+
+    // Extracting values from dynamic fields
+    const termType = $qualText('select[name="SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-TermType"] option:selected').attr('value');
+            console.log("termType: ",termType);
+
+    const effectiveDate = $qualText('input[name="SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-EffectiveDate"]').attr('value');
+            console.log("effectiveDate: ",effectiveDate)
+    const writtenDate = $qualText('input[name="SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-WrittenDate"]').attr('value');
+            console.log("writtenDate: ",writtenDate)
+    const suborganization  = $qualText('input[name="SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoProducerOfRecordInputSet-Producer"]').attr('value');
+            console.log("suborganization: ",suborganization);
+    const subproducerCode = $qualText('select[name="SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoProducerOfRecordInputSet-ProducerCode"] option:selected').attr('value');
+            console.log("subproducerCode: ",subproducerCode);
+    const underWritingCompany = $qualText('select[name="SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-UWCompanyInputSet-UWCompany"] option:selected').attr('value');
+            console.log("underWritingCompany: ",underWritingCompany);
+
+    // Click Next in Policy Info screen
+    const polInfoNext = await apiContext.post(endpoint, {
+        form : {
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-TermType' : termType!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-EffectiveDate_date' : effectiveDate!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-EffectiveDate' : effectiveDate!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-WrittenDate_date' : writtenDate!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoInputSet-WrittenDate' : writtenDate!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoProducerOfRecordInputSet-Producer': subOrg!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-PolicyInfoProducerOfRecordInputSet-ProducerCode' : subProCode!,
+            'SubmissionWizard-LOBWizardStepGroup-SubmissionWizard_PolicyInfoScreen-SubmissionWizard_PolicyInfoDV-UWCompanyInputSet-UWCompany' : underWritingCompany!,
+            csrfToken : csrftoken2,
+            eventSource: 'SubmissionWizard-Next_act'
+        }
+    })
+
+    // Dwelling Screen Validation
+    const $dwellingText = cheerio.load(await polInfoNext.text())
+    const dwellingValid = $dwellingText("#SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-ttlBar .gw-TitleBar--title").text()
+    expect(dwellingValid).toContain("Dwelling")
+
+    // Extracting values of dynamic fields
+    const location = $dwellingText('select[name="SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingInputSet-Location"] option:selected').attr('value');
+    console.log("location: ",location);
+    const territoryCode = $dwellingText('input[name="SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingInputSet-TerritoryCodeInputSet-0-TerritoryCode"]').attr('value');
+    console.log("territoryCode: ",territoryCode)
+    // Fill the fields in Dwelling screen and click Next
+        const dwellingConstruction = await apiContext.post('/pc/Policycenter.do', {
+                form : {
+                    'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingInputSet-Location' : location!,
+                    'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingInputSet-TerritoryCodeInputSet-0-TerritoryCode' : territoryCode!,
+                    'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingOccupancyInputSet-DwellingUsageType': 'primary',
+                    'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingOccupancyInputSet-DwellingOccupancyType': 'owner',
+                    'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingScreen-HOPDwellingPanelSet-HOPDwellingCV-HOPDwellingDetailsDV-HOPDwellingProtectionInputSet-ProtectionClass' : Logindata.sub_fireProtectionClass,
+                    csrfToken : csrftoken2,
+                    eventSource: 'SubmissionWizard-Next_act'
+                }
+            });
+
+    // Dwelling Construction Screen Validation
+    const dwellingConstructiontext = await dwellingConstruction.text();
+    const $dwellingConstruction = cheerio.load(dwellingConstructiontext);
+    const dwellingConstructionValidate = $dwellingConstruction('#SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPDwellingConstructionScreen-ttlBar .gw-TitleBar--title').text().trim();
+    expect(dwellingConstructionValidate).toBe('Dwelling Construction');
+
+    // Click Next in Dwelling Construction Screen
+    const coverages = await apiContext.post(endpoint, {
+        form : {
+            csrfToken: csrftoken2,
+            eventSource: 'SubmissionWizard-Next_act'
+        }
+    })
+
+    // Coverages screen Validation
+    const $coveragesText = cheerio.load(await coverages.text())
+    const coveragesValid = $coveragesText('#SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-ttlBar .gw-TitleBar--title').text()
+    expect(coveragesValid).toContain("Coverages")
+
+    // Extracting the values of dynamic fields in Coverages screen
+    const covALimit = $coveragesText("input[name='SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovALimit']").attr('value')
+    const valuationMethod = $coveragesText("select[name='SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovAValuationMethod'] option:selected").attr('value')
+    const covBLimit = $coveragesText("select[name='SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-HOPCovBLimit'] option:selected").attr('value')
+    const covCLimit = $coveragesText("select[name='SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCLimit'] option:selected").attr('value')
+    console.log("-----------------------------------------------")
+    console.log(covALimit)
+    console.log(covBLimit)
+    console.log(covCLimit)
+    console.log(valuationMethod)
+
+    // Fill all the fields in the Coverages screen
+    const fieldsResponse = await apiContext.post(endpoint, {
+        form : {
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovALimit' : covALimit!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovAValuationMethod' : valuationMethod!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovACoinsurance' : Logindata.Coinsurance,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-HOPCovBLimit' : covBLimit!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCLimit' : covCLimit!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCValuationMethod' : Logindata.covC_ValuationMethod,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCSelfStorageUnits' : Logindata.CovC_SelfStorageUnits,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCOtherResidence' : Logindata.CovC_PropatOtherResidence,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDLimit' : Logindata.CovD_Limit,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDLossOfRent' : 'false',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDProhibitedUse' : Logindata.sub_covDprohibitedUse,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-4-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-4-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-OptionTermInput' : Logindata.sub_termInput,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-OptionTermInput' : Logindata.sub_optiontermInput,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-1-CovTermInputSet-BooleanTermInput' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-OptionTermInput' : Logindata.sub_optionCovF,
+            csrfToken: csrftoken2,
+            eventSource: '_refresh_',
+            pocTrigger: 'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDProhibitedUse'              
+        }
+    })
+
+    // Action: Click on NEXT in Coverages Screen
+    const modifiers = await apiContext.post(endpoint, {
+        form : {
+             'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovALimit' : covALimit!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovAValuationMethod' : valuationMethod!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-HOPCovACoinsurance' : Logindata.Coinsurance,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-HOPCovBLimit' : covBLimit!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCLimit' : covCLimit!,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCValuationMethod' : Logindata.covC_ValuationMethod,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCSelfStorageUnits' : Logindata.CovC_SelfStorageUnits,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-2-CoverageInputSet-CovPatternInputGroup-HOPCovCOtherResidence' : Logindata.CovC_PropatOtherResidence,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDLimit' : Logindata.CovD_Limit,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDLossOfRent' : 'false',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-3-CoverageInputSet-CovPatternInputGroup-HOPCovDProhibitedUse' : Logindata.sub_covDprohibitedUse,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-4-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-dwellingCoveragePatternIterator-4-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-OptionTermInput' : Logindata.sub_termInput,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-OptionTermInput' : Logindata.sub_optiontermInput,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-0-CoverageInputSet-CovPatternInputGroup-1-CovTermInputSet-BooleanTermInput' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPCoveragesScreen-HOPMainCoveragesPanelSet-liabilityCoveragePatternIterator-1-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-OptionTermInput' : Logindata.sub_optionCovF,
+            csrfToken: csrftoken2,
+            eventSource: 'SubmissionWizard-Next_act'
+        }
+    })
+
+    // Modifiers screen Validation
+    const $modifiersText = cheerio.load(await modifiers.text())
+    const modifiersValid = $modifiersText('#SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPModifiersScreen-ttlBar .gw-TitleBar--title').text()
+    expect(modifiersValid).toContain("Modifiers")
+
+    // Action: Click next in Modifiers screen
+    const riskAnalysis = await apiContext.post(endpoint, {
+        form : {
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPModifiersScreen-HOPModifiersPanelSet-LineModifiers-HOPModifiersInputSet-0-BooleanModifier': false,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPModifiersScreen-HOPModifiersPanelSet-LineModifiers-HOPModifiersInputSet-1-BooleanModifier': false,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPModifiersScreen-HOPModifiersPanelSet-DwellingModifiers-HOPModifiersInputSet-0-BooleanModifier': false,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPModifiersScreen-HOPModifiersPanelSet-DwellingModifiers-HOPModifiersInputSet-1-BooleanModifier': false,
+            'SubmissionWizard-LOBWizardStepGroup-LineWizardStepSet-HOPModifiersScreen-HOPModifiersPanelSet-DwellingModifiers-HOPModifiersInputSet-2-BooleanModifier': false,
+            csrfToken: csrftoken2,
+            eventSource: 'SubmissionWizard-Next_act'
+        }
+    })
+
+    // Risk Analysis screen Validation
+    const $riskText = cheerio.load(await riskAnalysis.text())
+    const riskAnalysisValid = $riskText('#SubmissionWizard-Job_RiskAnalysisScreen-0 .gw-TitleBar--title').text()
+    expect(riskAnalysisValid).toContain("Risk Analysis")
+
+    // A confirmation that there are no UW issues identified
+    const messageValidation = $riskText('#SubmissionWizard-Job_RiskAnalysisScreen-RiskAnalysisCV-RiskEvaluationPanelSet-NoIssuesMessage .gw-VerbatimWidget--inner').text()
+    expect(messageValidation).toBe("No issues identified at this time.")
+
+    //Click NEXT in Risk Analysis Screen
+    const polRev = await apiContext.post(endpoint, {
+        form : {
+            'SubmissionWizard-Job_RiskAnalysisScreen-RiskAnalysisCV-RiskEvaluationPanelSet-UserViewFilter': 'Me',
+            csrfToken: csrftoken2,
+            eventSource: 'SubmissionWizard-Next_act'
+        }
+    })
+
+    // Policy Review Screen Validation
+    const $polRevText = cheerio.load(await polRev.text())
+    const polRevValid = $polRevText('#SubmissionWizard-SubmissionWizard_PolicyReviewScreen-ttlBar .gw-TitleBar--title').text()
+    expect(polRevValid).toContain("Policy Review")
+
+    // Click on Quote button in Policy Review Screen
+    const quote = await apiContext.post(endpoint, {
+        form : {
+            csrfToken: csrftoken2,
+            eventSource: 'SubmissionWizard-SubmissionWizard_PolicyReviewScreen-JobWizardToolbarButtonSet-QuoteTypeToolbarButtonSet-Quote_act'
+        }
+    })
+
+    // Quote Screen Validation
+    const $quoteText = cheerio.load(await quote.text())
+    const quoteValid = $quoteText('#SubmissionWizard-SubmissionWizard_QuoteScreen-ttlBar .gw-TitleBar--title').text()
+    expect(quoteValid).toContain('Quote')
+
+    const premium = Number($quoteText('#SubmissionWizard-SubmissionWizard_QuoteScreen-RatingCumulDetailsPanelSet-BasePremiumCosts-HOPBasePremiumLV-BasePremiumRow-HOPBasePremiumRowSet-0-Premium').attr('data-gw-value'))
+    expect(premium).toBeGreaterThan(0)
+
+    // Action: Click on Bind Options and then on Issue Policy
+    const issue = await apiContext.post(endpoint, {
+        form : {
+            csrfToken: csrftoken2,
+            eventSource: 'SubmissionWizard-SubmissionWizard_QuoteScreen-JobWizardToolbarButtonSet-BindOptions-BindAndIssue_act'
+        }
+    }) 
+
+    // Submission Bound Screen Validation
+    const $issueText = cheerio.load(await issue.text())
+    const boundValid = $issueText('#JobComplete-JobCompleteScreen-ttlBar .gw-TitleBar--title').text()
+    expect(boundValid).toContain("Submission Bound")
+
+    // Action: Click on View your Policy
+    const viewPol = await apiContext.post(endpoint, {
+        form : {
+            csrfToken: csrftoken2,
+            eventSource: 'JobComplete-JobCompleteScreen-JobCompleteDV-ViewPolicy_act'
+        }
+    })
 
     const {cookies} = await apiContext.storageState()
     await page.context().addCookies(cookies)
     await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
-      
-    // Validation : Lands on Account Summary Screen
-    const $updateText = cheerio.load(await update.text())
-    const accSumValid = $updateText('#AccountFile_Summary-ttlBar .gw-TitleBar--title').text()
-    expect(accSumValid).toContain("Account Summary")
+
+    // Policy Summary Screen Validation
+    const $viewPolText = cheerio.load(await viewPol.text())
+    const polSumValid = $viewPolText('#PolicyFile_Summary-ttlBar .gw-TitleBar--title').text()
+    expect(polSumValid).toContain("Policy Summary") 
+})
+
+test("Commercial Property Coverage Enhancement", async({page}) => {
+dotenv.config()
+
+    const apiContext = await request.newContext()
+    const response =  await apiContext.get('/pc/PolicyCenter.do') // making a get request to access the application
+            
+    // Login-page validation(VS-code)
+            
+        //const responseText = response.text()
+    const $responseText = cheerio.load(await response.text())
+    const loginPageValidation = $responseText('#Login-LoginScreen-LoginDV-username_Input .gw-label').text()
+    expect(loginPageValidation).toContain("Username")
+            
+    // csrf token extraction
+    const csrftoken = $responseText('#csrfToken').attr('value')
+    if(!csrftoken) throw new Error("csrf token not found")
+    //console.log('csrftoken: ', csrftoken)
+            
+    // Step 1: Logging into PC
+            
+    const loginResponse = await apiContext.post('/pc/PolicyCenter.do', {
+                form : {
+                        'Login-LoginScreen-LoginDV-username': process.env.pc_username!,
+                        'Login-LoginScreen-LoginDV-password': process.env.pc_password!,
+                        csrftoken,
+                        eventSource: 'Login-LoginScreen-LoginDV-submit_act'
+                    }
+                 })
+            
+    // csrftoken extraction after logging in
+    const $loginResponseText = cheerio.load(await loginResponse.text())
+    const csrftoken2 = $loginResponseText('#csrfToken').attr('value')
+    if(!csrftoken2) throw new Error("csrf token not found")
+    //console.log('csrftoken2: ', csrftoken2)
+            
+    // DesktopPage validation using My Summary label
+            
+    const desktopPageValidation = $loginResponseText('#Underwriter_MySummary-ttlBar .gw-TitleBar--title').text()
+    expect(desktopPageValidation).toContain('My Summary')
+
+    // Step 2: Provide a valid Policy Number
+    const policyResponse = await apiContext.post(endpoint, {
+        form : {
+            'TabBar-PolicyTab-PolicyTab_PolicyRetrievalItem': Logindata.Exam_pol_num_4,
+            'Underwriter_MySummary-UnderwriterMySummaryDashboard-MyActivitiesListViewTile-MyActivitiesListViewTile_LV-activitiesFilter' : 'NamedFilter/All open',
+            'Underwriter_MySummary-UnderwriterMySummaryDashboard-MySubmissionsListViewTile-MySubmissionsListViewTile_LV-submissionsFilter' : 'NamedFilter/Open with activity for me',
+            'Underwriter_MySummary-UnderwriterMySummaryDashboard-MyRenewalListViewTile-MyRenewalListViewTile_LV-renewalsFilter' : 'NamedFilter/Open with activity for me',
+            'Underwriter_MySummary-UnderwriterMySummaryDashboard-ChangeRequestsListViewTile-ChangeRequestsListViewTile_LV-workOrdersFilter' : 'NamedFilter/Open with activity for me',
+            csrfToken: csrftoken2,
+            eventSource: 'TabBar-PolicyTab-PolicyTab_PolicyRetrievalItem_Button_act'    
+        }
+    })
+
+    // Policy Summary Screen Validation
+    const $summaryText = cheerio.load(await policyResponse.text())
+    const polSummaryValid = $summaryText('#PolicyFile_Summary-ttlBar .gw-TitleBar--title').text()
+    expect(polSummaryValid).toContain("Policy Summary")
+
+    // Calculation of the base Premium
+    const basePremium = parseFloat($summaryText('#PolicyFile_Summary-PolicyOverviewDashboard-TermFinancialsViewTile-Indicators-TotalPremium').text().replace('$', ''))
+    console.log(`The value of basePremium before changes in coverages is ${basePremium}`)
+
+    // Click on Actions and then on Change Policy
+    const polChangeResponse = await apiContext.post(endpoint, {
+        form : {
+            'PolicyFile-PolicyFileAcceleratedMenuActions-PolicyPeriodEffDateID-PolicyPeriodEffDateID_Arg_date': Logindata.Polchange_Effective_date,
+            'PolicyFile-PolicyFileAcceleratedMenuActions-PolicyPeriodEffDateID-PolicyPeriodEffDateID_Arg': Logindata.Polchange_Effective_date,
+            csrfToken: csrftoken2,
+            eventSource: 'PolicyFile-PolicyFileMenuActions-PolicyFileMenuActions_NewWorkOrder-PolicyFileMenuActions_ChangePolicy_act'
+        }
+    })
+
+    // Start Policy Change screen Validation
+    const $polChangeText = cheerio.load(await polChangeResponse.text())
+    const polChangeValid = $polChangeText('#StartPolicyChange-StartPolicyChangeScreen-ttlBar .gw-TitleBar--title').text()
+    expect(polChangeValid).toContain("Start Policy Change")
+
+    //Click on Next
+    const polInfo = await apiContext.post(endpoint, {
+        form : {
+            'PolicyFile-PolicyFileAcceleratedMenuActions-PolicyPeriodEffDateID-PolicyPeriodEffDateID_Arg_date' : Logindata.Polchange_Effective_date,
+                'PolicyFile-PolicyFileAcceleratedMenuActions-PolicyPeriodEffDateID-PolicyPeriodEffDateID_Arg' : Logindata.Polchange_Effective_date,
+                'StartPolicyChange-StartPolicyChangeScreen-StartPolicyChangeDV-EffectiveDate_date' : Logindata.Polchange_Effective_date,
+                'StartPolicyChange-StartPolicyChangeScreen-StartPolicyChangeDV-EffectiveDate' : Logindata.Polchange_Effective_date,
+                csrfToken: csrftoken2,
+                eventSource: 'StartPolicyChange-StartPolicyChangeScreen-NewPolicyChange_act'
+        }
+    })
+
+    // Policy Info. screen validation
+    const $polInfoText = cheerio.load(await polInfo.text())
+    const polInfoValid = $polInfoText('#PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-ttlBar .gw-TitleBar--title').text()
+    expect(polInfoValid).toContain("Policy Info")
+
+    // Extract the values from Policy Info. screen
+    const policyTermType = $polInfoText("select[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-TermType'] option:selected").attr('value');
+    const policyWrittenDate = $polInfoText("input[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-WrittenDate']").attr('value');
+    const policyRateAsOfDate = $polInfoText("input[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate']").attr('value');
+    const rateAsOfdate_time = $polInfoText("input[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate_time']").attr('value');
+    const rateAsOfDate_ampm = $polInfoText("input[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate_ampm']").attr('value');
+    const producer = $polInfoText("input[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoProducerInfoInputSet-Producer']").attr('value');
+    const producerCode = $polInfoText("select[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoProducerInfoInputSet-ProducerCode'] option:selected").attr('value');
+    const organizationType = $polInfoText("select[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-AccountInfoInputSet-OrganizationType'] option:selected").attr('value');
+    const baseState = $polInfoText("select[name='PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-BaseState'] option:selected").attr('value');
+
+    // Click on Next button in the Policy Info. screen
+    const buildAndLoc = await apiContext.post(endpoint, {
+        form : {
+            'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-AccountInfoInputSet-IndustryCode' : Logindata.Industry_Code,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-AccountInfoInputSet-OrganizationType' : organizationType!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-TermType' : policyTermType!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-WrittenDate_date' : policyWrittenDate!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-WrittenDate' : policyWrittenDate!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate_date' : policyRateAsOfDate!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate_time' : rateAsOfdate_time!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate_ampm' : rateAsOfDate_ampm!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-RateAsOfDate' : Logindata.RateAsOfDate,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoInputSet-BaseState' : baseState!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoProducerInfoInputSet-Producer' : producer!,
+                'PolicyChangeWizard-LOBWizardStepGroup-PolicyChangeWizard_PolicyInfoScreen-PolicyChangeWizard_PolicyInfoDV-PolicyInfoProducerInfoInputSet-ProducerCode' : producerCode!,
+                csrfToken: csrftoken2,
+                eventSource: 'PolicyChangeWizard-Next_act'
+        }
+    })
+
+    // Buildings and Locations Screen Validation
+    const $buildAndLocText = cheerio.load(await buildAndLoc.text())
+    const buildAndLocValid = $buildAndLocText('#PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-CPBuildingsScreen-ttlBar .gw-TitleBar--title').text()
+    expect(buildAndLocValid).toContain("Buildings and Locations")
+
+    // Click on Building 1
+    const building1 = await apiContext.post(endpoint, {
+        form : {
+            csrfToken: csrftoken2,
+            eventSource: 'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-CPBuildingsScreen-CPBuildingsAndLocationsLV-0-0-BuildingDescription_act'
+        }
+    })
+
+    // Building 1 screen validation
+    const $building1Text = cheerio.load(await building1.text())
+    const building1Valid = $building1Text('#CPBuildingPopup-ttlBar .gw-TitleBar--title').text()
+    expect(building1Valid).toContain("1: Building # 1")
+
+    // Extract the dynamically changing fields in building 1 screen
+    const location = $building1Text("select[name='CPBuildingPopup-DetailsDV-BuildingLocation'] option:selected").attr('value')
+    const propertyClassCode = $building1Text('input[name="CPBuildingPopup-DetailsDV-ClassCode"]').attr('value');
+    console.log("propertyClassCode: ", propertyClassCode);
+    const coverageForm = $building1Text('select[name="CPBuildingPopup-DetailsDV-CoverageForm"] option:selected').attr('value');
+    console.log("coverageForm :", coverageForm);
+    const rateType = $building1Text('select[name="CPBuildingPopup-DetailsDV-RateType"] option:selected').attr('value');
+    console.log("rateType: ", rateType)
+
+    // Click on Coverages tab in the 1: Building #1 screen
+    const coverages = await apiContext.post(endpoint, {
+        form : {
+            'CPBuildingPopup-DetailsDV-BuildingLocation': location!,
+            'CPBuildingPopup-DetailsDV-ClassCode': propertyClassCode!,
+            'CPBuildingPopup-DetailsDV-CoverageForm': coverageForm!,
+            'CPBuildingPopup-DetailsDV-RateType': rateType!,
+            'CPBuildingPopup-DetailsDV-HeatingBoilerOnPremises': false,
+            csrfToken: csrftoken2,
+            eventSource: 'CPBuildingPopup-BuildingCoveragesTab_act'
+        }
+    })
+
+    // Coverages Tab Validation using Add Coverages Button
+    const $coveragesText = cheerio.load(await coverages.text())
+    const coveragesValid = $coveragesText("[aria-label='Add Coverages']").text()
+    expect(coveragesValid).toContain("Add Coverages")
+
+    // Extracting the field values in the Coverages tab
+    const limit = $coveragesText('input[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovLimit-CovTermDirectInputSet-DirectTermInput"]').attr('value');
+    console.log("limit: ", limit);
+    const causeOfLoss = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovCauseOfLoss"] option:selected').attr('value');
+    console.log("causeOfLoss: ", causeOfLoss);
+    const deductible = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovDeductible"] option:selected').attr('value');
+    console.log("deductible: ", deductible);
+    const windeductible = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovWindDeductible"] option:selected').attr('value');
+    console.log("windeductible: ", windeductible);
+    const valuationMethod = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovValuationMethod"] option:selected').attr('value');
+    console.log("valuationMethod: ", valuationMethod);
+    const coInsurance = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovCoinsurance"] option:selected').attr('value');
+    console.log("coInsurance: ", coInsurance);
+    const autoIncrease = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovAutoIncrease"] option:selected').attr('value');
+    console.log("autoIncrease: ", autoIncrease);
+
+    const incomeLimit = $coveragesText('input[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-CovTermDirectInputSet-DirectTermInput"]').attr('value');
+    console.log("incomeLimit: ", incomeLimit);
+    const causeOfLossBIC = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-3-CovTermInputSet-TypekeyTermInput"] option:selected').attr('value');
+    console.log("causeOfLossBIC: ", causeOfLossBIC);
+    const coInsuranceBIC = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-4-CovTermInputSet-OptionTermInput"] option:selected').attr('value');
+    console.log("coInsuranceBIC: ", coInsuranceBIC);
+    const waitingPeriodBIC = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-5-CovTermInputSet-OptionTermInput"] option:selected').attr('value');
+    console.log("waitingPeriodBIC: ", waitingPeriodBIC);
+    const periodOfCoverageBIC = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-6-CovTermInputSet-OptionTermInput"] option:selected').attr('value');
+    console.log("periodOfCoverageBIC: ", periodOfCoverageBIC);
+
+    const limitEEC= $coveragesText('input[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-CovTermDirectInputSet-DirectTermInput"]').attr('value');
+    console.log("limitEEC: ", limitEEC);
+    const monthlyLimitEEC = $coveragesText('select[name="CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-1-CovTermInputSet-PackageTermInput"] option:selected').attr('value');
+    console.log("monthlyLimitEEC: ", monthlyLimitEEC);
+
+    // Action: Adding Business Personal Property Coverage
+    const addResponse = await apiContext.post(endpoint, {
+        form : {
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox': true,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovLimit-CovTermDirectInputSet-DirectTermInput' : limit!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovCauseOfLoss' : causeOfLoss!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovExcludeVandalism' : 'false',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovExcludeSprinkler' : 'false',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovDeductible' : deductible!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovWindDeductible' : windeductible!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovValuationMethod' : valuationMethod!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovCoinsurance' : coInsurance!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovAutoIncrease' : autoIncrease!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-CovTermDirectInputSet-DirectTermInput' : incomeLimit!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-3-CovTermInputSet-TypekeyTermInput' : causeOfLossBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-4-CovTermInputSet-OptionTermInput' : coInsuranceBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-5-CovTermInputSet-OptionTermInput' : waitingPeriodBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-6-CovTermInputSet-OptionTermInput' : periodOfCoverageBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-CovTermDirectInputSet-DirectTermInput' : limitEEC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-1-CovTermInputSet-PackageTermInput' : monthlyLimitEEC!,
+            csrfToken: csrftoken2,
+            eventSource: '_refresh_'
+        }
+    })
+
+    // Validating the added coverage using one of it's fields
+    const $addText = cheerio.load(await addResponse.text())
+    const coverageValid = $addText("select[name='CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovReportingForm'] option:selected").attr('value')
+    expect(coverageValid).toContain('NonReporting')
+
+    //Just click OK in the 1: Building #1 screen
+    const buildAndLoc2 = await apiContext.post(endpoint, {
+        form : {
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovLimit-CovTermDirectInputSet-DirectTermInput' : limit!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovCauseOfLoss' : causeOfLoss!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovExcludeVandalism' : 'false',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovExcludeSprinkler' : 'false',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovDeductible' : deductible!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovWindDeductible' : windeductible!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovValuationMethod' : valuationMethod!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovCoinsurance' : coInsurance!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-0-CoverageInputSet-CovPatternInputGroup-CPBldgCovAutoIncrease' : autoIncrease!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovCauseOfLoss' : causeOfLoss!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovExcludeVandalism' : 'false',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovExcludeSprinkler' : 'false',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovDeductible' : deductible!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovWindDeductible' : windeductible!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPValuationMethod' : valuationMethod!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovCoinsurance' : coInsurance!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-bldgAndPropIterator-1-CoverageInputSet-CovPatternInputGroup-CPBPPCovReportingForm' : Logindata.Reporting_Form,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-CovTermDirectInputSet-DirectTermInput' : incomeLimit!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-3-CovTermInputSet-TypekeyTermInput' : causeOfLossBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-4-CovTermInputSet-OptionTermInput' : coInsuranceBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-5-CovTermInputSet-OptionTermInput' : waitingPeriodBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-0-CoverageInputSet-CovPatternInputGroup-6-CovTermInputSet-OptionTermInput' : periodOfCoverageBIC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-_checkbox' : 'true',
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-0-CovTermInputSet-CovTermDirectInputSet-DirectTermInput' : limitEEC!,
+            'CPBuildingPopup-CPBldgSuggestedCovDV-IncomeAndExpenseIterator-1-CoverageInputSet-CovPatternInputGroup-1-CovTermInputSet-PackageTermInput' : monthlyLimitEEC!,
+            csrfToken: csrftoken2,
+            eventSource: 'CPBuildingPopup-Update_act'
+        }
+    })
+
+    // Buildings and Locations screen will get updated with Business Personal Property Coverage
+    const $buildAndLoc2Text = cheerio.load(await buildAndLoc2.text())
+    const covValid = $buildAndLoc2Text('#PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-CPBuildingsScreen-CPBuildingsAndLocationsLV-0-0-BusPersPropLimit .gw-value-readonly-wrapper').text()
+    expect(covValid).toContain("10,000")
+
+ // step 9: from Buildings And Locations screen click on next
+    const blankets = await apiContext.post('/pc/Policycenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-Next_act'
+            }
+        });
+
+    const blanketsText = await blankets.text();
+    const $blanketsText = cheerio.load(blanketsText);
+    const blanketsScreenValidation = $blanketsText('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+    expect(blanketsScreenValidation).toBe('Blankets');
+
+        // step 10: from Blankets Screen click on next
+        const modifiers = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-Next_act'
+            }
+        });
+
+    const modifiersText = await modifiers.text();
+    const $modifiersText = cheerio.load(modifiersText);
+    const modifiersScreenValidation = $modifiersText('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+    expect(modifiersScreenValidation).toBe('Modifiers');
+
+    //from Modifiers screen click on next
+    const riskAnalysis = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-ModifiersScreen-ScheduleRateDV-0-ScheduleRateLV-0-CreditDebit' : Logindata.creditDebit,
+                'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-ModifiersScreen-ScheduleRateDV-0-ScheduleRateLV-1-CreditDebit' : Logindata.creditDebit,
+                'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-ModifiersScreen-ScheduleRateDV-0-ScheduleRateLV-2-CreditDebit' : Logindata.creditDebit,
+                'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-ModifiersScreen-ScheduleRateDV-0-ScheduleRateLV-3-CreditDebit' : Logindata.creditDebit,
+                'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-ModifiersScreen-ScheduleRateDV-0-ScheduleRateLV-4-CreditDebit' : Logindata.creditDebit,
+                'PolicyChangeWizard-LOBWizardStepGroup-LineWizardStepSet-ModifiersScreen-ScheduleRateDV-0-ScheduleRateLV-5-CreditDebit' : Logindata.creditDebit,
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-Next_act'
+            }
+        });
+
+    const riskAnalysisText = await riskAnalysis.text();
+    const $riskAnalysisText = cheerio.load(riskAnalysisText);
+    const riskAnalysisScreenValidation  = $riskAnalysisText('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+    expect(riskAnalysisScreenValidation).toBe('Risk Analysis');
+
+    // step 12: from Risk Analysis screen click on next
+        const policyreview = await apiContext.post('/pc/Policycenter.do', {
+            form : {
+                'PolicyChangeWizard-Job_RiskAnalysisScreen-RiskAnalysisCV-RiskEvaluationPanelSet-UserViewFilter' : 'Me',
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-Next_act'
+            }
+        });
+
+        const policyreviewText = await policyreview.text();
+        const $policyreviewText = cheerio.load(policyreviewText);
+        const policyreviewScreenValidation = $policyreviewText('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+        expect(policyreviewScreenValidation).toBe('Policy Review');
+
+        // step 13: click on Rate
+        const quote = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                csrfToken: csrftoken2,
+                eventSource: 'PolicyChangeWizard-PolicyChangeWizard_DifferencesScreen-JobWizardToolbarButtonSet-QuoteTypeToolbarButtonSet-Rate_act'
+            }
+        });
+
+
+        const quotetext = await quote.text();
+        const $quotetext = cheerio.load(quotetext);
+        const quoteScreenValidation = $quotetext('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+        expect(quoteScreenValidation).toBe('Quote');
+
+        const totalCost = Number($quotetext('#PolicyChangeWizard-PolicyChangeWizard_QuoteScreen-Quote_SummaryDV-TotalCost').attr('data-gw-value'));
+        expect(totalCost).toBeGreaterThan(basePremium);
+
+    // click on Finish Quote
+        const finishQuote = await apiContext.post('/pc/Policycenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-PolicyChangeWizard_QuoteScreen-JobWizardToolbarButtonSet-QuoteTypeToolbarButtonSet-FinishQuote_act'
+            }
+        });
+
+        // step 14: click on issue Policy
+        const policyChangeBound = await apiContext.post('/pc/Policycenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'PolicyChangeWizard-PolicyChangeWizard_QuoteScreen-JobWizardToolbarButtonSet-BindPolicyChange_act'
+            }
+        });
+
+        const policyChangeBoundText = await policyChangeBound.text();
+        const $policyChangeBound = cheerio.load(policyChangeBoundText);
+        const policyChangeBoundScreenValidation = $policyChangeBound('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+        expect(policyChangeBoundScreenValidation).toBe('Policy Change Bound');
+
+    // step 15: click on view your policy Policy#
+        const policyChangeSummary = await apiContext.post('/pc/PolicyCenter.do', {
+            form : {
+                csrfToken : csrftoken2,
+                eventSource: 'JobComplete-JobCompleteScreen-JobCompleteDV-ViewPolicy_act'
+            }
+        });
+
+    const {cookies} = await apiContext.storageState()
+    await page.context().addCookies(cookies)
+    await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
+
+        const policyChangeSummaryText = await policyChangeSummary.text();
+        const $policyChangeSummaryText = cheerio.load(policyChangeSummaryText);
+        const policyChangeSummaryValidation = $policyChangeSummaryText('#gw-center-title-toolbar .gw-TitleBar--title').text().trim();
+        expect(policyChangeSummaryValidation).toBe(`Policy Summary: ${Logindata.Exam_pol_num_4}`);
+
+
+
+
+
+
 
 
 })
-
