@@ -19,13 +19,15 @@
     
 
 
-    "Exam_pol_num5": "1685707871",
-    "Exam_date_5": "06/04/2026",
-    "Source_value_5": "insured",
-    "Reason_value_5": "nottaken",
+    "Exam_pol_num5": "8335396477",
+    "Exam_date_5": "05/05/2029",
+    "Source_value_5": "Insured",
+    "Reason_value_5": "Policy not-taken",
 
-    "Exam_pol_num2":"0038377965",
-    "Change_effective_date": "06/11/2026",
+    "Exam_pol_num2":"2157991159",
+    "Change_effective_date": "06/04/2026",
+    "usage": "primary",
+    "occupancy": "owner",
     "HO_raod_time": "04:32",
     "HO_raod_ampm": "AM",
     "fpc": "Superior",
@@ -42,7 +44,9 @@
     "Postal_Code": "32056",
     "AddressType": "billing",
     "Procuder_Code": "INT-4 Internal Producer Code - 4",
-    "sub_fireProtectionClass": "1",
+    "Policy_Type": "Dwelling",
+    "Coverage_Form": "HO3",
+    "sub_fireProtectionClass": "Superior",
     "Coinsurance": "80%",
     "covC_ValuationMethod": "Replacement Cost",
     "CovC_SelfStorageUnits": "10% of Coverage C",
@@ -53,15 +57,15 @@
     "sub_optionCovF" : "$1,000",
     "sub_covDprohibitedUse" : "14 Days",
 
-    "Exam_pol_num_4": "8614895324",
-    "Polchange_Effective_date": "05/10/2027",
+    "Exam_pol_num_4": "8766941450",
+    "Polchange_Effective_date": "05/06/2029",
     "Industry_Code": "0740",
-    "RateAsOfDate":"05/10/2027 08:30 AM",
+    "RateAsOfDate":"05/06/2029 08:13 AM",
     "Reporting_Form": "NonReporting",
     "creditDebit": "0",
 
-    "Exam_Q3_first_name": "Johnny",
-    "Exam_Q3_last_name": "Glaze",
+    "Exam_Q3_first_name": "Nicolas",
+    "Exam_Q3_last_name": "Cage",
     "state_Q3": "Florida",
     "Address_type": "Billing",
     "COUNTRY": "United States",
@@ -74,7 +78,30 @@
     "defEffectiveDate" : "05/19/2027",
     "Org_Type": "Corporation - public",
     "Term_Type": "Annual",
-    "UW_Company": "Acme Low Hazard Insurance"
+    "UW_Company": "Acme Low Hazard Insurance",
+
+    "Buildings": {
+    "Building_1": {
+    "coverageForm":"Building and Personal Property",
+    "rateType": "Class",
+    "propertyClassCode": "0001",
+    
+    "businessIncomeCoverageIncomeLimitNotMfgOrRental": "200000"},
+
+    "Building_2": {
+        "coverageForm":"Building and Personal Property",
+    "rateType": "Class",
+    "propertyClassCode": "0002",
+    
+    "businessIncomeCoverageIncomeLimitNotMfgOrRental": "300000"},
+
+    "Building_3": {
+        "coverageForm":"Building and Personal Property",
+    "rateType": "Class",
+    "propertyClassCode": "0003",
+    
+    "businessIncomeCoverageIncomeLimitNotMfgOrRental": "400000"}}
+
     
 
     
