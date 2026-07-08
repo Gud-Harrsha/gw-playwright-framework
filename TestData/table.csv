@@ -1,0 +1,3 @@
+TestCaseID,FirstName,LastName,DwellingLimit,PersonalProperty,EffectiveDate,State,Scenario
+HO_Coverage_001,John,Doe,24000,15000,2026-07-01,CA,Increase Coverage
+HO_Coverage_002,Sarah,Smith,350000,250000,2026-07-15,TX,New Policy

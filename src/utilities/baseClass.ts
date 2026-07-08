@@ -3,22 +3,25 @@ import {Endpoint} from 'src/Constants/constants'
 import { Page } from '@playwright/test'
 
 export class BaseClass{
-    private static apiContext: APIRequestContext // private means: This property can only be accessed from inside BaseClass.
-    // Only methods present inside BaseClass can use these 2(apiContext and csrftoken2) properties 
-    private static csrftoken2: string // static means:The property belongs to the class itself, not to objects created from the class.
-// Here both apiContext and csrftoken2 are class attributes not instance attributes
-// These can directly be accessed by class itself, there is no need to create an instance of class.
-    
+
+    private static apiContext: APIRequestContext  
+    private static csrftoken2: string 
+    private static data: any
 // TypeScript does not allow access modifiers (private, public, protected, readonly) on regular method parameters.
     private static page : Page
     
         static setAPIContext(apiContext: APIRequestContext){
-           this.apiContext = apiContext //Here when an argument is passed to the method setAPIContext, that value will be passed to 
-            // the class attribute apiContext which got declared already using the static keyword
+           this.apiContext = apiContext 
         }
 
         static setCsrfToken(csrftoken2: string){
-            this.csrftoken2 = csrftoken2}
+            this.csrftoken2 = csrftoken2
+        }
+
+        static setData(data1: any) {
+            this.data = data1
+        }
+        
     // Here, inside the base Class, properties are just declared but not initialized, they are being initialized using setters.
         static setPage(page1:Page){
             this.page = page1
@@ -31,6 +34,7 @@ export class BaseClass{
     protected get csrftoken2() {return BaseClass.csrftoken2}
     protected get endpoint() {return Endpoint}
     protected get page() {return BaseClass.page}
+    protected get data() {return BaseClass.data}
 
     // A getter can access anything that is in scope inside the module, including imported constants.
     // This baseClass.ts file can be called a module because it is exporting something(the class BaseClass)
@@ -39,3 +43,13 @@ export class BaseClass{
     // Here the constant endpoint is present in the module baseClass.ts(in the module scope), so the getter endpoint() can access it. 
     // Getter cannot access a variable present inside another function or another class, even if they are in the same module.
  }
+
+ // private means: This property can only be accessed from inside BaseClass.
+    // Only methods present inside BaseClass can use these 2(apiContext and csrftoken2) properties
+
+// static means:The property belongs to the class itself, not to objects created from the class.
+// Here both apiContext and csrftoken2 are class attributes not instance attributes
+// These can directly be accessed by class itself, there is no need to create an instance of class.
+
+//Here when an argument is passed to the method setAPIContext, that value will be passed to 
+            // the class attribute apiContext which got declared already using the static keyword

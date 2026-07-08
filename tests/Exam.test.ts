@@ -9,6 +9,18 @@ import {test} from 'src/Custom_Fixtures/Custom_apiContext'
 import { BaseClass } from 'src/utilities/baseClass'
 import { Endpoint } from 'src/Constants/constants'
 import {PagesManager} from 'src/utilities/pageManager'
+// testing with Excel data
+import { ExcelReader } from 'src/utilities/ExcelData'
+import { HO_PC_Coverages } from 'src/pages/pages_Q2/HO_PC_Coverages'
+ //import {data} from 'src/utilities/TestHelper'
+import { dataMapper, DataMapper } from 'src/utilities/MappingData'
+import { PC_HO_Cancellation } from 'src/ServiceClass/PC_HO_Cancellation'
+import { AccountCreation } from 'src/ServiceClass/AccountCreation'
+import { PC_HO_NewSubmission } from 'src/ServiceClass/PC_HO_NewSubmission'
+import { ExcelDataInput } from 'src/utilities/TestData/ExcelDataInput'
+import { TestDataManager } from 'src/utilities/TestData/TestDataManager'
+// import { data } from 'node_modules/cheerio/dist/esm/api/attributes'
+
 
 test("Homeowners Policy Cancellation verification", async({page, Context}) => {
     BaseClass.setAPIContext(Context)
@@ -20,25 +32,30 @@ test("Homeowners Policy Cancellation verification", async({page, Context}) => {
   
     BaseClass.setCsrfToken(csrftoken2)
     // Step 2: Give the policy number and click on search
-    await pm.mySummary_obj.policyNumberInputCombined()
+    const pc_cancellation_obj = new PC_HO_Cancellation()
+    await pc_cancellation_obj.cancelPolicy()
+
+    // await pm.mySummary_obj.policyNumberInputCombined()
     
 
-    // Step 3: Click on Actions and cancel policy and land on Start Cancellation for Policy screen
-    const $ = await pm.hoPolicySummary_obj.cancelPolicyCombined()
+    // // Step 3: Click on Actions and cancel policy and land on Start Cancellation for Policy screen
+    // const $ = await pm.hoPolicySummary_obj.cancelPolicyCombined()
 
-    // Step 4: Provide values for the fields Source and Reason and click on Start Cancellation Button(should land in confirmation screen)
-    await pm.startCancellation_obj.sourceAndReasonFieldInputs($)
+    // // Step 4: Provide values for the fields Source and Reason and click on Start Cancellation Button(should land in confirmation screen)
+    // await pm.startCancellation_obj.sourceAndReasonFieldInputs($)
     
-    // Step 5: In confirmation screen, in bind options, click on Cancel Now and then ok(should land in Cancellation Bound screen)
-    await pm.confirmation_obj.cancelNowCombined()
+    // // Step 5: In confirmation screen, in bind options, click on Cancel Now and then ok(should land in Cancellation Bound screen)
+    // await pm.confirmation_obj.cancelNowCombined()
 
-    // Step 6: In Cancellation Bound screen, click on view your policy (Should navigate to Policy Summary screen)
-    await pm.cancellationBound_obj.viewYourPolicyCombined()
+    // // Step 6: In Cancellation Bound screen, click on view your policy (Should navigate to Policy Summary screen)
+    // await pm.cancellationBound_obj.viewYourPolicyCombined()
 })
 
 test("Homeowners Coverage Modification", async({page, Context}) => {
 // dotenv.config()
-BaseClass.setAPIContext(Context)
+    
+
+    BaseClass.setAPIContext(Context)
     BaseClass.setPage(page)
 
     const pm = new PagesManager()
@@ -89,79 +106,85 @@ BaseClass.setAPIContext(Context)
 })
 
 
-test("Homeowners New Submission", async({page, Context}) => {
+// const Exceldata = ExcelReader.getData('AccountData');
+// let test_num = 1
 
-    BaseClass.setAPIContext(Context)
-    BaseClass.setPage(page)
+// for(let object of Exceldata) {
+//     const data = DataMapper(object)
 
-    const pm = new PagesManager()
-    // Step1: Log into PC(Policy Center)
-    const csrftoken2 = await pm.login_object.login_PC()
- 
-    const {cookies} = await Context.storageState()
-    await page.context().addCookies(cookies)
-    await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
- 
-    BaseClass.setCsrfToken(csrftoken2)
-    // Step 2: Account Creation
-    const accNumber = await pm.createAccount_obj.accountCreation()
-    console.log("account_number: ", accNumber)
-
-    // Step 3: HomeOwners LOB Selection, (should navigate to Qualification screen)
-    const $ = await pm.newSubmission_obj.newSubmissionAction()
-
-    // Step 4: In Qualification screen, fill the required fields, click Next and move to Policy Info. screen
-    const $new = await pm.qualification_obj.policyTypeAndCoverageFormFieldsInputs($)
-
-    // Step 5: In Policy Info screen, click Next and move to Dwelling Screen
-    const $new1 = await pm.submissionPolicyInfo_obj.clickOnNextToDwellingScreenCombined($new)
-
-    // Step 6: In Dwelling screen, click Next and move to Dwelling Construction screen
-    await pm.submissionDwelling_obj.clickOnNextToDwellingConstructionCombined($new1)
-
-    // Step 7: In Dwelling Construction screen, click Next and move to coverages screen
-    const $new2 = await pm.submissionDwellingConstruction_obj.clickOnNexttoCoveragesScreenCombined()
-
-    // Step 8: In Coverages screen, extract required fields, extract variables, click Next and move to Modifiers screen
-    await pm.submissionCoverages_obj.fieldInputsAndNextButtonAction($new2)
-
-    // Step 9: In Modifiers screen, click Next and move to Risk Analysis screen
-    await pm.submissionModifiers_obj.clickOnNextToRiskAnalysisScreenCombined()
-
-    // Step 10: In Risk Analysis screen, click Next and move to Policy Review screen
-    await pm.submissionRiskAnalysis_obj.clickNextToPolicyReviewScreenCombined()
-
-    // Step 11: In Policy Review screen, click Next and move to Quote screen
-    await pm.submissionPolicyReview_obj.clickOnQuoteCombined()
-
-    // Step 12: In Quote screen, click Bind options and then on Issue Policy
-    await pm.submissionQuote_obj.issuePolicyCombined()
-})
-
-//     // Click on Quote button in Policy Review Screen
-//     const quote = await apiContext.post(endpoint, {
-//         form : {
-            //         }
+//     test(`Homeowners New Submission ${test_num}`, async({page, Context}) => {
+    
+//         BaseClass.setAPIContext(Context)
+//         BaseClass.setPage(page)
+    
+        
+//         BaseClass.setData(data)
+    
+    
+//         const pm = new PagesManager()
+//         // Step1: Log into PC(Policy Center)
+//         const csrftoken2 = await pm.login_object.login_PC()
+     
+//         const {cookies} = await Context.storageState()
+//         await page.context().addCookies(cookies)
+//         await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
+    
+//         console.log("State_value: ", data.State)
+     
+//         BaseClass.setCsrfToken(csrftoken2)
+//         // Step 2: Account Creation
+//         // const accNumber = await pm.createAccount_obj.accountCreation(data)
+//         const accountCreationObject = new AccountCreation()
+//         const accNumber = await accountCreationObject.createAccount() 
+         
+//         console.log("account_number: ", accNumber)
+    
+//         // Step 3: Creating a new Submission
+//         const newSubmissionObject = new PC_HO_NewSubmission()
+//         await newSubmissionObject.newSubmission()
+    
 //     })
 
-//     // Quote Screen Validation
-//     const $quoteText = cheerio.load(await quote.text())
-//     const quoteValid = $quoteText('#SubmissionWizard-SubmissionWizard_QuoteScreen-ttlBar .gw-TitleBar--title').text()
-//     expec
+//     test_num++
+// }
 
-//     // Action: Click on Bind Options and then on Issue Policy
-//     const issue = await apiContext.post(endpoint, {
-//         form : {
-            
-//         }
-//     }) 
-
-//     // Submission Bound Screen Validation
-//     const $issueText = cheerio.load(await issue.text())
-//     const boundValid = $issueText('#JobComplete-JobCompleteScreen-ttlBar .gw-TitleBar--title').text()
-//     expect(boundValid).toContain("Submission Bound")
-
-
+const dataSource = TestDataManager.getTestData()!
+let row = 1;
+for (let data of dataSource) 
+{
+test(`Homeowners New Submission - ${row++}`, async({page, Context}) => {
+    
+    console.log("Javascript Object: ", data)
+    
+        const Data = dataMapper(data);
+        BaseClass.setAPIContext(Context)
+        BaseClass.setPage(page)
+    
+        const pm = new PagesManager()
+        // Step1: Log into PC(Policy Center)
+        const csrftoken2 = await pm.login_object.login_PC()
+    
+        const {cookies} = await Context.storageState()
+        await page.context().addCookies(cookies)
+        await page.goto(`${Logindata.baseURL}/pc/PolicyCenter.do`)
+    
+        //console.log("State_value: ", data.State)
+    
+        BaseClass.setCsrfToken(csrftoken2)
+        BaseClass.setData(Data)
+        // Step 2: Account Creation
+        // const accNumber = await pm.createAccount_obj.accountCreation(data)
+        const accountCreationObject = new AccountCreation()
+        const accNumber = await accountCreationObject.createAccount() 
+        
+        console.log("account_number: ", accNumber)
+    
+        // Step 3: Creating a new Submission
+        const newSubmissionObject = new PC_HO_NewSubmission()
+        await newSubmissionObject.newSubmission()
+    
+    })
+}
 
 test("Commercial Property Coverage Enhancement", async({page, Context}) => {
     BaseClass.setAPIContext(Context)

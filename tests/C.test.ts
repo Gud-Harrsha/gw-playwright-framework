@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio'
-import {expect, test} from '@playwright/test'
+import {expect, request, test} from '@playwright/test'
  
 // let $exposure = cheerio.load(response);
 // let match = $exposure('#gw-title').attr('data-gw-info')?.split(')')[1]?.trim() ?? '';
