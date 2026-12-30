@@ -8,13 +8,29 @@ export const test = base.extend<custom_fixture>({
            const context = await request.newContext({})
         await use(context) // Playwright now injects context as apiContext into every test, this makes the custom fixture
         //  available to the test 
+        await context.dispose() // cleans up the APIRequestContext after the test finishes
     }
     
 })
 
+
+// Explanation of line 6
+// In Playwright, test.extend() is used to create a custom test function by adding custom fixtures to 
+// Playwright's existing built-in fixtures.
+
+
+// Explanation of line 7
+// When I create a custom test function using Playwright's test.extend(), it inherits all the built-in fixtures from Playwright. 
+// Therefore, I can use the built-in page fixture along with my custom Context fixture in the same test case, even though 
+// I haven't declared page as a dependency while creating my custom fixture."
+
+// Playwright provides the fixture dependencies object.
+// Playwright also provides the use callback.
+// The use callback is provided by Playwright when defining fixture functions, not when defining normal test functions.
+
 // Why there is {} after async? For listing the dependencies or fixtures 
-// Why lazy initialization is being done? because a new context is created only when it is created
-// Here extend method is defining trhe shape of the new fixtures
+// Why lazy initialization is being done? because a new context is created only when it is required
+// Here extend method is defining the shape of the new fixtures
                                                     //  that will be added or created
                                                     //<APIFixture> = TypeScript generic — tells the compiler what new fixtures 
                                                     // this custom test will provide.

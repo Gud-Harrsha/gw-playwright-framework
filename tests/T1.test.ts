@@ -18,7 +18,7 @@ import * as cheerio from 'cheerio'; //cheerio is a node js library used to parse
 // from the cheerio module and store them inside an object named cheerio
 // Here * is universal selector
 // “All exported members” means all variables, functions,
-//  classes, objects, etc. that the module makes available outside the module using export.
+//  classes, objects, etc. that the module makes available outside the module using keyword export.
 
 // export function load() {}
 //export function html() {}

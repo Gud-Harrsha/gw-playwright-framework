@@ -10,12 +10,12 @@ export class EnterAccountInformation extends BaseClass {
     const searchButtonResponse = await this.apiContext.post(this.endpoint, {
         form : {
             'NewAccount-NewAccountScreen-NewAccountSearchDV-CompanyNameExact' : 'true',
-                    'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-FirstName' : this.data.FirstName, 
-                    'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-LastName' : this.data.LastName,
-                    'NewAccount-NewAccountScreen-NewAccountSearchDV-FirstNameExact' : 'true',
-                    'NewAccount-NewAccountScreen-NewAccountSearchDV-LastNameExact' : 'true',
-                    csrfToken : this.csrftoken2,
-                    eventSource: 'NewAccount-NewAccountScreen-NewAccountSearchDV-SearchAndResetInputSet-SearchLinksInputSet-Search_act'
+            'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-FirstName' : this.data.FirstName, 
+            'NewAccount-NewAccountScreen-NewAccountSearchDV-GlobalPersonNameInputSet-LastName' : this.data.LastName,
+            'NewAccount-NewAccountScreen-NewAccountSearchDV-FirstNameExact' : 'true',
+            'NewAccount-NewAccountScreen-NewAccountSearchDV-LastNameExact' : 'true',
+            csrfToken : this.csrftoken2,
+            eventSource: 'NewAccount-NewAccountScreen-NewAccountSearchDV-SearchAndResetInputSet-SearchLinksInputSet-Search_act'
         }
     })
     return searchButtonResponse

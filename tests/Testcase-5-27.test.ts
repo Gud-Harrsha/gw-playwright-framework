@@ -1,7 +1,7 @@
 import {test, request, expect} from '@playwright/test'
 import dotenv from 'dotenv'
 import * as cheerio from 'cheerio'
-import Logindata from '../src/pages/utilities/Logindata.json'
+import Logindata from '../src/utilities/Logindata.json'
 test('Print the quote details', async({page}) => {
     dotenv.config()
     

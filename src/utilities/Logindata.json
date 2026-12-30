@@ -35,13 +35,13 @@
 
     "TestcaseID": 1,
     "new_user_firstname": "Baldev",
-    "FirstName": "Baldev",
+    "FirstName": "Johnny",
     "new_user_lastname": "Sahaay",
-    "Last_Name": "Sahaay",
+    "Last_Name": "Storm",
     "country": "United States",
     "address_line_1": "550 International Parkway",
     "Address_Line1": "12627 San Jose Blvd, STE 804",
-    "city": "Lake Mary",
+    "city": "Jacksonville",
     "City": "Lake Mary",
     "state": "Florida",
     "Org_name": "Enigma Fire & Casualty",
@@ -56,6 +56,7 @@
     "ProducerCode": "INT-4 Internal Producer Code - 4",
     "Policy_Type": "Dwelling",
     "Coverage_Form": "HO3",
+    "DwellingResident": "Myself",
     "sub_fireProtectionClass": "Superior",
     "Coinsurance": "80%",
     "covC_ValuationMethod": "Replacement Cost",
@@ -112,8 +113,10 @@
     
     "businessIncomeCoverageIncomeLimitNotMfgOrRental": "400000"}}
 
-    
 
+
+    
+    
     
 
 

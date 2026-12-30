@@ -1,0 +1,8 @@
+{
+    "accountNumber": "7856567009",
+    "Organization": "Enigma Fire & Casualty",
+    "policyType": "Dwelling",
+    "coverageForm": "HO3",
+    "dwellingOccupier": "Myself",
+    "fireProtectionClass": "Superior"
+}

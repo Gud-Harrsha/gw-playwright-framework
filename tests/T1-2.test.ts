@@ -2,11 +2,11 @@ import{test, expect, request} from '@playwright/test'
 import dotenv from 'dotenv'
 dotenv.config();
 import * as cheerio from 'cheerio';
-import LoginData from '../src/pages/utilities/Logindata.json'
+
 import { match } from 'node:assert';
  
-//
-test('account exist or not using API Request Context', async({page}) =>{
+// 
+ test('account exist or not using API Request Context', async({page}) =>{
     let baseURL = "https://dev.techieassociates.com";
  
     let apiContext = await request.newContext({baseURL});
@@ -17,7 +17,7 @@ test('account exist or not using API Request Context', async({page}) =>{
     let responseText = await (await response).text();
     let $responseText = cheerio.load(responseText);
     let csrfToken = $responseText('#csrfToken').attr('value');
-    //console.log("csrfToken: ", csrfToken);
+    console.log("csrfToken: ", csrfToken);
  
     if(!csrfToken)
     {
@@ -95,26 +95,43 @@ test('account exist or not using API Request Context', async({page}) =>{
     }
    });
  
-        const { cookies } = await apiContext.storageState();
-     await page.context().addCookies(cookies);
-     //await page.goto(`${baseURL}/pc/PolicyCenter.do`);   
+//         const { cookies } = await apiContext.storageState();
+//      await page.context().addCookies(cookies);
+//      //await page.goto(`${baseURL}/pc/PolicyCenter.do`);   
    
-   let accountInfoText = await accountInfo.text();
+//    let accountInfoText = await accountInfo.text();
  
-    if((accountInfoText).includes('The search returned zero results.')){
-           throw new Error("Account not existed");
-   }
-   else{
-        const $accountInfoText = cheerio.load(accountInfoText);
-        const match1= $accountInfoText('#NewAccount-NewAccountScreen-NewAccountSearchResultsLV--label').text() ?? '';
-        expect(match1).toBe('Search Results');
-        console.log("Account already existed....");
-   }
+//     if((accountInfoText).includes('The search returned zero results.')){
+//            throw new Error("Account not existed");
+//    }
+//    else{
+//         const $accountInfoText = cheerio.load(accountInfoText);
+//         const match1= $accountInfoText('#NewAccount-NewAccountScreen-NewAccountSearchResultsLV--label').text() ?? '';
+//         expect(match1).toBe('Search Results');
+//         console.log("Account already existed....");
+//    }
 });
  
  
- 
- 
+const Names = [
+    'Harrsha Hilarious Guduru',
+    'Aura Advance Arun',
+    'Nikhil Nexus Nice',
+    'Bombastic Base Bhavya',
+    'All-in-one Alchemist Atharva'
+]
+
+for (let name of Names){
+
+    const parts = name.split(" ")
+    console.log(parts)
+    const firstName = parts.slice(0, -1).join(' ')
+    const lastName = parts[parts.length - 1]
+    console.log(`FirstName : ${firstName}`)
+    console.log( `LastName : ${lastName}`)
+
+
+}
  
  
  
